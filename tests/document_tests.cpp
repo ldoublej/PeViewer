@@ -66,6 +66,48 @@ void opensSession() {
             "Document without an editor factory created an editor");
 }
 
+void activeModuleSelection() {
+    QTemporaryDir temporary;
+    require(temporary.isValid(), "Temporary directory failed");
+    const QDir dir(temporary.path());
+    const QString path =
+        writeFixture(dir, QStringLiteral("active.exe"), {QStringLiteral("a.dll")});
+    writeFixture(dir, QStringLiteral("a.dll"));
+
+    Document document(path, FileLocatorOptions{});
+    const ModuleNode* root = &document.graph().root();
+    require(document.activeModule() == root, "The default active module is not the root");
+
+    const ModuleNode* dependency = nullptr;
+    for (const DependencyEdge& edge : root->dependencies()) {
+        if (edge.module) {
+            dependency = edge.module;
+            break;
+        }
+    }
+    require(dependency != nullptr, "The dependency was not resolved");
+
+    QObject context;
+    int changes = 0;
+    const ModuleNode* lastModule = nullptr;
+    QObject::connect(&document, &Document::activeModuleChanged, &context,
+                     [&](const ModuleNode* module) {
+                         ++changes;
+                         lastModule = module;
+                     });
+
+    document.setActiveModule(dependency);
+    require(document.activeModule() == dependency && changes == 1 && lastModule == dependency,
+            "Setting the active module did not notify observers");
+
+    document.setActiveModule(dependency);
+    require(changes == 1, "Repeated selection emitted activeModuleChanged");
+
+    document.setActiveModule(nullptr);
+    require(document.activeModule() == root && changes == 2 && lastModule == root,
+            "nullptr did not restore the root module");
+}
+
 void managerTracksList() {
     QTemporaryDir temporary;
     require(temporary.isValid(), "Temporary directory failed");
@@ -273,6 +315,7 @@ void editorLifecycle() {
 
 void tests() {
     opensSession();
+    activeModuleSelection();
     managerTracksList();
     managerSignalsAndOpenModes();
     editorLifecycle();

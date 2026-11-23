@@ -9,6 +9,7 @@ class PeEditor : public Editor {
 public:
     explicit PeEditor(Document& document);
 
+    Document& document() { return m_document; }
     const Document& document() const { return m_document; }
 
 private:

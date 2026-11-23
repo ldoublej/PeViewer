@@ -5,6 +5,7 @@ project(peviewer LANGUAGES CXX)
 set(PROJECT_SOURCES
     main.cpp
     pe_viewer.ui
+    pe_viewer.qrc
     pe_viewer.h
     pe_viewer.cpp
     language_manager.h
@@ -19,6 +20,10 @@ set(PROJECT_SOURCES
     editors/dependency_tree_editor_view.cpp
     editors/headers_editor_view.h
     editors/headers_editor_view.cpp
+    components/active_module_controller.h
+    components/active_module_controller.cpp
+    components/active_module_selector.h
+    components/active_module_selector.cpp
     components/header_table_widget.h
     components/header_table_widget.cpp
     components/pe_headers_widget.h

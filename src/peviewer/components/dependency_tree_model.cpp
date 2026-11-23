@@ -233,6 +233,11 @@ Qt::ItemFlags DependencyTreeModel::flags(const QModelIndex& index) const {
     return Qt::ItemIsEnabled | Qt::ItemIsSelectable;
 }
 
+const ModuleNode* DependencyTreeModel::moduleFromIndex(const QModelIndex& index) const {
+    const Item* item = itemFromIndex(index);
+    return item ? item->module : nullptr;
+}
+
 DependencyTreeModel::Item* DependencyTreeModel::itemFromIndex(const QModelIndex& index) const {
     return static_cast<Item*>(index.internalPointer());
 }

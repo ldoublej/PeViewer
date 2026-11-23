@@ -16,6 +16,7 @@ Document::Document(const QString& path, FileLocatorOptions options,
     m_peFile->parse();
     m_graph = std::make_unique<DependencyGraph>(*m_peFile, m_files, std::move(options));
     m_graph->build();
+    m_activeModule = &m_graph->root();
     if (editorFactory) {
         m_editor = editorFactory(*this);
         m_editor->attachRegisteredViews();
@@ -27,3 +28,12 @@ Document::~Document() = default;
 const PeFile& Document::peFile() const { return *m_peFile; }
 
 const DependencyGraph& Document::graph() const { return *m_graph; }
+
+void Document::setActiveModule(const ModuleNode* module) {
+    const ModuleNode* next = module ? module : &m_graph->root();
+    if (next == m_activeModule) {
+        return;
+    }
+    m_activeModule = next;
+    Q_EMIT activeModuleChanged(m_activeModule);
+}

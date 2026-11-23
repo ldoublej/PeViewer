@@ -48,6 +48,9 @@ public:
                         int role = Qt::DisplayRole) const override;
     Qt::ItemFlags flags(const QModelIndex& index) const override;
 
+    // Returns the resolved module behind a row, or nullptr for an unresolved edge.
+    const ModuleNode* moduleFromIndex(const QModelIndex& index) const;
+
 private:
     struct Item;
 

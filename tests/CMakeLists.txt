@@ -69,6 +69,10 @@ add_executable(PeViewerUiTests
     ../src/peviewer/editors/dependency_tree_editor_view.h
     ../src/peviewer/editors/headers_editor_view.cpp
     ../src/peviewer/editors/headers_editor_view.h
+    ../src/peviewer/components/active_module_controller.cpp
+    ../src/peviewer/components/active_module_controller.h
+    ../src/peviewer/components/active_module_selector.cpp
+    ../src/peviewer/components/active_module_selector.h
     ../src/peviewer/components/header_table_widget.cpp
     ../src/peviewer/components/header_table_widget.h
     ../src/peviewer/components/pe_headers_widget.cpp

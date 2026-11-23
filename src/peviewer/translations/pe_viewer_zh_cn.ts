@@ -2,14 +2,54 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN" sourcelanguage="en">
 <context>
+    <name>ActiveModuleController</name>
+    <message>
+        <location filename="../components/active_module_controller.cpp" line="+50"/>
+        <location line="+11"/>
+        <source>Module</source>
+        <translation>模块</translation>
+    </message>
+    <message>
+        <location line="-3"/>
+        <source>Select Module...</source>
+        <translation>选择模块...</translation>
+    </message>
+</context>
+<context>
+    <name>ActiveModuleSelector</name>
+    <message>
+        <location filename="../components/active_module_selector.cpp" line="+14"/>
+        <location line="+39"/>
+        <source>Select Active Module</source>
+        <translation>选择当前模块</translation>
+    </message>
+    <message>
+        <location line="-30"/>
+        <location line="+31"/>
+        <source>Click a module to make it the active module.</source>
+        <translation>单击模块将其设为当前模块。</translation>
+    </message>
+    <message>
+        <location line="-18"/>
+        <location line="+19"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Current active module: %1</source>
+        <translation>当前模块：%1</translation>
+    </message>
+</context>
+<context>
     <name>DependencyTreeEditorView</name>
     <message>
-        <location filename="../editors/dependency_tree_editor_view.cpp" line="+32"/>
+        <location filename="../editors/dependency_tree_editor_view.cpp" line="+33"/>
         <source>Dependency</source>
         <translation>依赖</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <location line="+10"/>
         <source>View</source>
         <translation>视图</translation>
@@ -24,12 +64,12 @@
 <context>
     <name>DependencyTreeModel</name>
     <message>
-        <location filename="../components/dependency_tree_model.cpp" line="+270"/>
+        <location filename="../components/dependency_tree_model.cpp" line="+275"/>
         <source>API Set</source>
         <translation>API Set</translation>
     </message>
     <message>
-        <location line="-76"/>
+        <location line="-81"/>
         <source>API Set host is the current module: %1</source>
         <translation>API Set 宿主为当前模块：%1</translation>
     </message>
@@ -49,7 +89,7 @@
         <translation>详细信息</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+38"/>
         <source>Root module</source>
         <translation>根模块</translation>
     </message>
@@ -84,7 +124,7 @@
         <translation>循环</translation>
     </message>
     <message>
-        <location line="-72"/>
+        <location line="-77"/>
         <source>Circular dependency</source>
         <translation>循环依赖</translation>
     </message>
@@ -110,12 +150,12 @@
 <context>
     <name>HeadersEditorView</name>
     <message>
-        <location filename="../editors/headers_editor_view.cpp" line="+29"/>
+        <location filename="../editors/headers_editor_view.cpp" line="+32"/>
         <source>Headers</source>
         <translation>头信息</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <location line="+10"/>
         <source>View</source>
         <translation>视图</translation>

@@ -8,6 +8,7 @@
 #include <SARibbonCategory.h>
 #include <SARibbonPanel.h>
 
+#include "components/active_module_controller.h"
 #include "components/dependency_tree_widget.h"
 #include "document.h"
 #include "pe_editor.h"
@@ -41,6 +42,7 @@ QWidget* DependencyTreeEditorView::contentWidget() {
 }
 
 void DependencyTreeEditorView::populateRibbon(SARibbonCategory* page) {
+    ActiveModuleController::instance()->addRibbonPanel(page);
     m_panel = page->addPanel(QCoreApplication::translate("DependencyTreeEditorView", "View"));
     m_panel->setObjectName(QStringLiteral("dependencyPanel"));
     m_refresh->setIcon(QApplication::style()->standardIcon(QStyle::SP_BrowserReload));

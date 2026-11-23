@@ -4,6 +4,7 @@
 #include <QEvent>
 #include <QFrame>
 #include <QHeaderView>
+#include <QItemSelectionModel>
 #include <QTreeView>
 #include <QVBoxLayout>
 
@@ -68,6 +69,15 @@ DependencyTreeWidget::DependencyTreeWidget(QWidget* parent)
             m_model->fetchMore(index);
         }
     });
+    connect(m_view, &QTreeView::doubleClicked, this, [this](const QModelIndex& index) {
+        if (const ModuleNode* module = m_model->moduleFromIndex(index)) {
+            Q_EMIT moduleActivated(module);
+        }
+    });
+    connect(m_view->selectionModel(), &QItemSelectionModel::currentChanged, this,
+            [this](const QModelIndex& current, const QModelIndex&) {
+                Q_EMIT moduleSelectionChanged(m_model->moduleFromIndex(current));
+            });
 }
 
 DependencyTreeWidget::~DependencyTreeWidget() = default;
@@ -88,6 +98,10 @@ void DependencyTreeWidget::setGraph(const DependencyGraph* graph) {
 }
 
 void DependencyTreeWidget::clear() { m_model->clear(); }
+
+const ModuleNode* DependencyTreeWidget::currentModule() const {
+    return m_model->moduleFromIndex(m_view->currentIndex());
+}
 
 void DependencyTreeWidget::changeEvent(QEvent* event) {
     QWidget::changeEvent(event);
