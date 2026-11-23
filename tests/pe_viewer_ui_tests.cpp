@@ -115,8 +115,8 @@ void testHeadersFollowActiveModule() {
     auto document = std::make_unique<Document>(path, FileLocatorOptions{}, [](Document& value) {
         return std::make_unique<PeEditor>(value);
     });
-    require(document->editor() && document->editor()->views().size() == 2,
-            "The headers view was not attached");
+    require(document->editor() && document->editor()->views().size() == 3,
+            "The editor views were not attached");
     auto* headers = dynamic_cast<HeadersEditorView*>(document->editor()->views().front().get());
     require(headers != nullptr, "The first editor view is not the headers view");
     QWidget* content = headers->contentWidget();
@@ -469,28 +469,27 @@ void testEditorViews() {
     Document* document = manager->open(path);
     QApplication::processEvents();
     auto* headersPage = window.findChild<SARibbonCategory*>(QStringLiteral("editorView/headers"));
+    auto* sectionsPage = window.findChild<SARibbonCategory*>(QStringLiteral("editorView/sections"));
     auto* dependencyPage =
         window.findChild<SARibbonCategory*>(QStringLiteral("editorView/dependency-tree"));
-    require(document && document->editor() && headersPage && dependencyPage &&
-                document->editor()->views().size() == 2,
-            "Opening a document did not create both editor views");
-    require(ribbon->categoryPages().size() == 3, "View tabs were not added next to Home");
+    require(document && document->editor() && headersPage && sectionsPage && dependencyPage &&
+                document->editor()->views().size() == 3,
+            "Opening a document did not create all editor views");
+    require(ribbon->categoryPages().size() == 4, "View tabs were not added next to Home");
     require(ribbon->categoryByIndex(ribbon->currentIndex()) == headersPage,
             "The headers view is not the first selected tab");
     require(headersPage->categoryName() == QStringLiteral("Headers") &&
+                sectionsPage->categoryName() == QStringLiteral("Sections") &&
                 dependencyPage->categoryName() == QStringLiteral("Dependency"),
             "View tab titles are not translated");
     require(stack->currentWidget() != homePage, "View page is not displayed");
-    require(stack->count() == 3, "View pages were not added to the stack");
+    require(stack->count() == 4, "View pages were not added to the stack");
     require(closeAction->isEnabled(), "Close action is disabled with an open document");
 
-    auto* headersPanel = window.findChild<SARibbonPanel*>(QStringLiteral("headersPanel"));
     const QList<SARibbonPanel*> modulePanels =
         window.findChildren<SARibbonPanel*>(QStringLiteral("activeModulePanel"));
     auto* modulePanel = modulePanels.isEmpty() ? nullptr : modulePanels.first();
-    require(headersPanel && headersPanel->panelName() == QStringLiteral("View"),
-            "Headers Ribbon panel is missing or not translated");
-    require(modulePanels.size() == 2 && modulePanel &&
+    require(modulePanels.size() == 3 && modulePanel &&
                 modulePanel->panelName() == QStringLiteral("Module") &&
                 ActiveModuleController::instance() == ActiveModuleController::instance() &&
                 ActiveModuleController::instance()->action()->text() ==
@@ -499,7 +498,14 @@ void testEditorViews() {
     auto* dosTable = window.findChild<QTableWidget*>(QStringLiteral("dosHeaderTable"));
     auto* fileTable = window.findChild<QTableWidget*>(QStringLiteral("fileHeaderTable"));
     auto* optionalTable = window.findChild<QTableWidget*>(QStringLiteral("optionalHeaderTable"));
-    require(dosTable && fileTable && optionalTable, "PE header tables are missing");
+    auto* sectionsTable = window.findChild<QTableWidget*>(QStringLiteral("sectionsTable"));
+    require(dosTable && fileTable && optionalTable && sectionsTable,
+            "PE header or section tables are missing");
+    require(sectionsTable->rowCount() == 1 &&
+                sectionsTable->item(0, 0)->text() == QStringLiteral(".idata") &&
+                sectionsTable->item(0, 1)->text() == QStringLiteral("0x00001000") &&
+                sectionsTable->item(0, 3)->text() == QStringLiteral("0x00000200"),
+            "The sections table did not load the root module's sections");
     require(
         dosTable->rowCount() == 19 && fileTable->rowCount() == 7 && optionalTable->rowCount() == 30,
         "PE header tables have unexpected row counts");
@@ -526,6 +532,7 @@ void testEditorViews() {
     require(languages.setLanguage(QStringLiteral("zh_CN")), "Could not switch to Chinese");
     QApplication::processEvents();
     require(headersPage->categoryName() == QStringLiteral("头信息") &&
+                sectionsPage->categoryName() == QStringLiteral("段") &&
                 dependencyPage->categoryName() == QStringLiteral("依赖"),
             "View tabs were not retranslated");
     auto* dosSection = window.findChild<QWidget*>(QStringLiteral("dosHeaderSection"));
@@ -534,22 +541,23 @@ void testEditorViews() {
     require(
         dosTitle && dosTitle->text() == QStringLiteral("DOS 头") &&
             dosTable->horizontalHeaderItem(0)->text() == QStringLiteral("字段") &&
-            headersPanel->panelName() == QStringLiteral("视图") &&
+            sectionsTable->horizontalHeaderItem(0)->text() == QStringLiteral("名称") &&
             modulePanel->panelName() == QStringLiteral("模块") &&
             ActiveModuleController::instance()->action()->text() == QStringLiteral("选择模块..."),
-        "PE header tables or Ribbon panel were not retranslated");
+        "PE header, section tables or Ribbon panel were not retranslated");
     require(languages.setLanguage(QStringLiteral("en")), "Could not switch to English");
     QApplication::processEvents();
     require(headersPage->categoryName() == QStringLiteral("Headers") &&
+                sectionsPage->categoryName() == QStringLiteral("Sections") &&
                 dependencyPage->categoryName() == QStringLiteral("Dependency"),
             "View tab titles were not restored");
     require(dosTitle->text() == QStringLiteral("DOS Header") &&
                 dosTable->horizontalHeaderItem(0)->text() == QStringLiteral("Field") &&
-                headersPanel->panelName() == QStringLiteral("View") &&
+                sectionsTable->horizontalHeaderItem(0)->text() == QStringLiteral("Name") &&
                 modulePanel->panelName() == QStringLiteral("Module") &&
                 ActiveModuleController::instance()->action()->text() ==
                     QStringLiteral("Select Module..."),
-            "PE header titles were not restored");
+            "PE header and section titles were not restored");
 
     closeAction->trigger();
     QApplication::processEvents();

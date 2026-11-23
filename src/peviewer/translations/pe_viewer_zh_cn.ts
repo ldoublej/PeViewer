@@ -44,21 +44,9 @@
 <context>
     <name>DependencyTreeEditorView</name>
     <message>
-        <location filename="../../editors/dependency_tree_editor_view.cpp" line="+33"/>
+        <location filename="../../editors/dependency_tree_editor_view.cpp" line="+19"/>
         <source>Dependency</source>
         <translation>依赖</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <location line="+10"/>
-        <source>View</source>
-        <translation>视图</translation>
-    </message>
-    <message>
-        <location line="-7"/>
-        <location line="+5"/>
-        <source>Refresh</source>
-        <translation>刷新</translation>
     </message>
 </context>
 <context>
@@ -150,21 +138,9 @@
 <context>
     <name>HeadersEditorView</name>
     <message>
-        <location filename="../../editors/headers_editor_view.cpp" line="+32"/>
+        <location filename="../../editors/headers_editor_view.cpp" line="+23"/>
         <source>Headers</source>
         <translation>头信息</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <location line="+10"/>
-        <source>View</source>
-        <translation>视图</translation>
-    </message>
-    <message>
-        <location line="-7"/>
-        <location line="+5"/>
-        <source>Refresh</source>
-        <translation>刷新</translation>
     </message>
 </context>
 <context>
@@ -751,6 +727,127 @@
         <location line="+8"/>
         <source>Close</source>
         <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>SectionsEditorView</name>
+    <message>
+        <location filename="../../editors/sections_editor_view.cpp" line="+23"/>
+        <source>Sections</source>
+        <translation>段</translation>
+    </message>
+</context>
+<context>
+    <name>SectionsWidget</name>
+    <message>
+        <location filename="../../components/sections_widget.cpp" line="+45"/>
+        <source>Code</source>
+        <translation>代码</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Initialized data</source>
+        <translation>已初始化数据</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Uninitialized data</source>
+        <translation>未初始化数据</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Link information</source>
+        <translation>链接信息</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Link remove</source>
+        <translation>链接移除</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>COMDAT</source>
+        <translation>COMDAT</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Discardable</source>
+        <translation>可丢弃</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Not cached</source>
+        <translation>不缓存</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Not paged</source>
+        <translation>不分页</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Shared</source>
+        <translation>共享</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Execute</source>
+        <translation>可执行</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Read</source>
+        <translation>可读</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Write</source>
+        <translation>可写</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>None</source>
+        <translation>无</translation>
+    </message>
+    <message>
+        <location line="+85"/>
+        <source>Sections</source>
+        <translation>段</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Virtual Address</source>
+        <translation>虚拟地址</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Virtual Size</source>
+        <translation>虚拟大小</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Raw Offset</source>
+        <translation>原始偏移</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Raw Size</source>
+        <translation>原始大小</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Characteristics</source>
+        <translation>特征</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Flags</source>
+        <translation>标志</translation>
     </message>
 </context>
 </TS>

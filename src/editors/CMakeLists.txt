@@ -7,6 +7,8 @@ add_library(${PROJECT_NAME} STATIC
     dependency_tree_editor_view.h
     headers_editor_view.cpp
     headers_editor_view.h
+    sections_editor_view.cpp
+    sections_editor_view.h
 )
 
 target_link_libraries(${PROJECT_NAME}
