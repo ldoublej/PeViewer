@@ -37,4 +37,5 @@ private:
     QPointer<ActiveModuleSelector> m_selector;
     QPointer<Document> m_document;
     QVector<QPointer<SARibbonPanel>> m_panels;
+    QPoint m_lastSelectorPos;
 };

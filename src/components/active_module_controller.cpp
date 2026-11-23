@@ -40,6 +40,9 @@ ActiveModuleController::ActiveModuleController(QObject* parent) : QObject(parent
                 m_document = document;
                 m_selector->setContext(document->graph(), document->activeModule());
             });
+    connect(DocumentManager::instance(), &DocumentManager::documentClosed, this,
+            [this]() { this->hideSelector();
+    });
     // Destroy the top-level dialog while QApplication is still fully alive. Deleting
     // a widget from a QApplication child's destructor happens too late during shutdown.
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this] {
@@ -113,6 +116,7 @@ void ActiveModuleController::showSelector() {
     }*/
     m_document = document;
     m_selector->setContext(document->graph(), document->activeModule());
+    m_selector->move(m_lastSelectorPos);
     m_selector->show();
     m_selector->raise();
     m_selector->activateWindow();
@@ -121,6 +125,7 @@ void ActiveModuleController::showSelector() {
 
 void ActiveModuleController::hideSelector() {
     if (m_selector) {
+        m_lastSelectorPos = m_selector->pos();
         m_selector->hide();
     }
     m_action->setChecked(false);
