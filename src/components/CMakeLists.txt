@@ -19,6 +19,8 @@ add_library(${PROJECT_NAME} STATIC
     navigation_tree_widget.h
     pe_headers_widget.cpp
     pe_headers_widget.h
+    relocations_widget.cpp
+    relocations_widget.h
     sections_widget.cpp
     sections_widget.h
 )

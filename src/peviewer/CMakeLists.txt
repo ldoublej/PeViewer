@@ -30,6 +30,8 @@ set(TRANSLATION_SOURCES
     ../editors/dependency_tree_editor_view.h
     ../editors/headers_editor_view.cpp
     ../editors/headers_editor_view.h
+    ../editors/relocations_editor_view.cpp
+    ../editors/relocations_editor_view.h
     ../editors/sections_editor_view.cpp
     ../editors/sections_editor_view.h
     ../components/active_module_controller.cpp
@@ -50,6 +52,8 @@ set(TRANSLATION_SOURCES
     ../components/navigation_tree_widget.h
     ../components/pe_headers_widget.cpp
     ../components/pe_headers_widget.h
+    ../components/relocations_widget.cpp
+    ../components/relocations_widget.h
     ../components/sections_widget.cpp
     ../components/sections_widget.h
 )

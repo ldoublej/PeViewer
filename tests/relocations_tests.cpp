@@ -3,12 +3,15 @@
 #include <pe_structs.h>
 #include <relocations.h>
 
+#include <QApplication>
 #include <QDir>
+#include <QTableWidget>
 #include <QTemporaryDir>
 #include <cstddef>
 #include <iostream>
 #include <stdexcept>
 
+#include "components/relocations_widget.h"
 #include "dependencies_test_support.h"
 
 namespace {
@@ -66,6 +69,23 @@ void testRelocations(bool is64) {
             "DIR64 relocation entry is incorrect");
     require(block.entries()[2].isAbsolute() && block.entries()[3].isAbsolute(),
             "Absolute padding entries were not preserved");
+
+    RelocationsWidget widget;
+    auto* blocks = widget.findChild<QTableWidget*>(QStringLiteral("relocationBlocksTable"));
+    auto* entries = widget.findChild<QTableWidget*>(QStringLiteral("relocationEntriesTable"));
+    require(blocks && entries, "Relocation tables are missing");
+    widget.setPeModule(&module);
+    require(blocks->rowCount() == 1 && entries->rowCount() == 4,
+            "Relocation widget did not show the parsed entries");
+    require(blocks->item(0, 0)->text() == QStringLiteral("0x00001000") &&
+                blocks->item(0, 2)->text() == QStringLiteral("4"),
+            "Relocation block row is incorrect");
+    require(entries->item(0, 0)->text() == QStringLiteral("IMAGE_REL_BASED_HIGHLOW(3)") &&
+                entries->item(0, 2)->text() == QStringLiteral("0x00001010"),
+            "Relocation entry row is incorrect");
+    widget.clear();
+    require(blocks->rowCount() == 0 && entries->rowCount() == 0,
+            "Clearing the relocation widget kept its rows");
 }
 
 void testMissingDirectory(PeModule& module) {
@@ -95,7 +115,9 @@ void tests(PeModule& moduleWithoutRelocations) {
 }
 }  // namespace
 
-int main() {
+int main(int argc, char* argv[]) {
+    QApplication app(argc, argv);
+
     QTemporaryDir temporary;
     if (!temporary.isValid()) {
         return 1;

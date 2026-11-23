@@ -8,8 +8,9 @@ target_link_libraries(PeParseTests PRIVATE parse)
 add_test(NAME PeParseTests COMMAND PeParseTests)
 
 add_executable(RelocationsTests relocations_tests.cpp)
-target_link_libraries(RelocationsTests PRIVATE parse)
+target_link_libraries(RelocationsTests PRIVATE components Qt::Widgets parse)
 add_test(NAME RelocationsTests COMMAND RelocationsTests)
+set_tests_properties(RelocationsTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 foreach(test IN ITEMS api_set module_locator dependency_graph pe_module_store)
     add_executable(${test}_tests ${test}_tests.cpp)

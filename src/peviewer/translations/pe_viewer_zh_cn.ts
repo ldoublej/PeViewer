@@ -4,7 +4,7 @@
 <context>
     <name>ActiveModuleController</name>
     <message>
-        <location filename="../../components/active_module_controller.cpp" line="+56"/>
+        <location filename="../../components/active_module_controller.cpp" line="+62"/>
         <location line="+11"/>
         <source>Module</source>
         <translation>模块</translation>
@@ -36,7 +36,7 @@
         <translation>关闭</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Current active module: %1</source>
         <translation>当前模块：%1</translation>
     </message>
@@ -303,7 +303,7 @@
     <message>
         <location line="+2"/>
         <source>Relocations</source>
-        <translation>重定位项数</translation>
+        <translation>重定位</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -727,6 +727,53 @@
         <location line="+8"/>
         <source>Close</source>
         <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>RelocationsEditorView</name>
+    <message>
+        <location filename="../../editors/relocations_editor_view.cpp" line="+23"/>
+        <source>Relocations</source>
+        <translation>重定位</translation>
+    </message>
+</context>
+<context>
+    <name>RelocationsWidget</name>
+    <message>
+        <location filename="../../components/relocations_widget.cpp" line="+176"/>
+        <source>Blocks</source>
+        <translation>块</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+4"/>
+        <source>Entries</source>
+        <translation>条目</translation>
+    </message>
+    <message>
+        <location line="-2"/>
+        <source>Page RVA</source>
+        <translation>页 RVA</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Type</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Offset</source>
+        <translation>偏移</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>RVA</source>
+        <translation>RVA</translation>
     </message>
 </context>
 <context>
