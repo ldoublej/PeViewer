@@ -7,6 +7,10 @@ add_executable(PeParseTests pe_parse_tests.cpp)
 target_link_libraries(PeParseTests PRIVATE parse)
 add_test(NAME PeParseTests COMMAND PeParseTests)
 
+add_executable(RelocationsTests relocations_tests.cpp)
+target_link_libraries(RelocationsTests PRIVATE parse)
+add_test(NAME RelocationsTests COMMAND RelocationsTests)
+
 foreach(test IN ITEMS api_set module_locator dependency_graph pe_module_store)
     add_executable(${test}_tests ${test}_tests.cpp)
     target_link_libraries(${test}_tests PRIVATE dependencies)

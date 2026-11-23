@@ -6,9 +6,10 @@
 #include "headers.h"
 #include "imports.h"
 #include "parse_error.h"
+#include "relocations.h"
 #include "sections.h"
 
-class PeDataSource; 
+class PeDataSource;
 
 // Owns parsed results and borrows the data source for each parse() call.
 class PeModule {
@@ -28,6 +29,7 @@ public:
     const Sections& sections() const { return *m_sections; }
     const std::vector<ImportModule>& imports() const { return m_imports->modules(); }
     const Exports* exports() const { return m_exports; }
+    const Relocations& relocations() const { return *m_relocations; }
     bool isPe32Plus() const { return m_nt->optionalHeader().isPe32Plus(); }
     quint64 imageBase() const { return m_nt->optionalHeader().imageBase(); }
     quint32 entryPointRva() const { return m_nt->optionalHeader().entryPointRva(); }
@@ -41,4 +43,5 @@ private:
     Sections* m_sections = nullptr;
     Imports* m_imports = nullptr;
     Exports* m_exports = nullptr;
+    Relocations* m_relocations = nullptr;
 };

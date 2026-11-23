@@ -11,6 +11,8 @@ add_library(${PROJECT_NAME} STATIC
     imports.h
     exports.cpp
     exports.h
+    relocations.cpp
+    relocations.h
     parse_error.h
     parse_error.cpp
     detail/parse_utils.cpp

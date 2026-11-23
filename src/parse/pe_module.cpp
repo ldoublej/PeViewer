@@ -7,6 +7,7 @@
 PeModule::PeModule(const PeDataSource& source) : m_source(source) {}
 
 PeModule::~PeModule() {
+    delete m_relocations;
     delete m_exports;
     delete m_imports;
     delete m_sections;
@@ -37,6 +38,8 @@ void PeModule::parse() {
         delete file.m_exports;
         file.m_exports = nullptr;
     }
+    file.m_relocations = new Relocations;
+    file.m_relocations->parse(source, file);
 
     // Commit only after parsing succeeds; file releases the previous result.
     std::swap(m_dos, file.m_dos);
@@ -44,6 +47,7 @@ void PeModule::parse() {
     std::swap(m_sections, file.m_sections);
     std::swap(m_imports, file.m_imports);
     std::swap(m_exports, file.m_exports);
+    std::swap(m_relocations, file.m_relocations);
 }
 
 std::optional<quint64> PeModule::rvaToFileOffset(quint32 rva) const {
