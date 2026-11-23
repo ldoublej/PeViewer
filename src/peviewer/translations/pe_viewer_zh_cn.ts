@@ -92,12 +92,7 @@
 <context>
     <name>HeaderTableWidget</name>
     <message>
-        <location filename="../components/header_table_widget.cpp" line="+119"/>
-        <source>Offset</source>
-        <translation>偏移</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location filename="../components/header_table_widget.cpp" line="+116"/>
         <source>Field</source>
         <translation>字段</translation>
     </message>
@@ -135,7 +130,7 @@
 <context>
     <name>PeHeadersWidget</name>
     <message>
-        <location filename="../components/pe_headers_widget.cpp" line="+31"/>
+        <location filename="../components/pe_headers_widget.cpp" line="+28"/>
         <source>Not set</source>
         <translation>未设置</translation>
     </message>
@@ -280,7 +275,7 @@
         <translation>MZ 签名</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Bytes on last page of file</source>
         <translation>文件最后一页的字节数</translation>
     </message>
@@ -295,17 +290,17 @@
         <translation>重定位项数</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Size of header in paragraphs</source>
         <translation>头部大小（以段为单位）</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Minimum extra paragraphs needed</source>
         <translation>需要的最小额外段数</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Maximum extra paragraphs needed</source>
         <translation>需要的最大额外段数</translation>
     </message>
@@ -335,7 +330,7 @@
         <translation>初始 CS 相对值</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Address of relocation table</source>
         <translation>重定位表地址</translation>
     </message>
@@ -347,13 +342,13 @@
     <message>
         <location line="+2"/>
         <location line="+6"/>
-        <location line="+115"/>
-        <location line="+46"/>
+        <location line="+95"/>
+        <location line="+40"/>
         <source>Reserved</source>
         <translation>保留</translation>
     </message>
     <message>
-        <location line="-165"/>
+        <location line="-139"/>
         <source>OEM identifier</source>
         <translation>OEM 标识</translation>
     </message>
@@ -363,27 +358,27 @@
         <translation>OEM 信息</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>File offset of the NT headers</source>
         <translation>NT 头部的文件偏移</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+8"/>
         <source>%1 sections</source>
         <translation>%1 个节</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>File offset of the COFF symbol table</source>
         <translation>COFF 符号表的文件偏移</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Number of COFF symbols</source>
         <translation>COFF 符号数量</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+8"/>
         <source>Relocations stripped</source>
         <translation>已移除重定位</translation>
     </message>
@@ -458,17 +453,17 @@
         <translation>高字节序反转</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+11"/>
         <source>Linker major version</source>
         <translation>链接器主版本</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Linker minor version</source>
         <translation>链接器次版本</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+7"/>
         <source>RVA of the entry point</source>
         <translation>入口点 RVA</translation>
     </message>
@@ -488,7 +483,7 @@
         <translation>首选加载地址</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Alignment of sections in memory</source>
         <translation>内存中的节对齐</translation>
     </message>
@@ -498,42 +493,42 @@
         <translation>文件中的节对齐</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Required OS major version</source>
         <translation>要求的 OS 主版本</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Required OS minor version</source>
         <translation>要求的 OS 次版本</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Image major version</source>
         <translation>映像主版本</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Image minor version</source>
         <translation>映像次版本</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Required subsystem major version</source>
         <translation>要求的子系统主版本</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Required subsystem minor version</source>
         <translation>要求的子系统次版本</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+7"/>
         <source>Image checksum</source>
         <translation>映像校验和</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+7"/>
         <source>High entropy VA</source>
         <translation>高熵虚拟地址</translation>
     </message>
@@ -588,32 +583,32 @@
         <translation>终端服务器感知</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Stack reserve size</source>
         <translation>栈保留大小</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Stack commit size</source>
         <translation>栈提交大小</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Heap reserve size</source>
         <translation>堆保留大小</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+2"/>
         <source>Heap commit size</source>
         <translation>堆提交大小</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>Number of data directories</source>
         <translation>数据目录数量</translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="+67"/>
         <source>DOS Header</source>
         <translation>DOS 头</translation>
     </message>

@@ -8,7 +8,6 @@
 #include <QStringList>
 #include <QTableWidget>
 #include <array>
-#include <cstddef>
 #include <initializer_list>
 #include <optional>
 #include <type_traits>
@@ -23,8 +22,6 @@ QString hexValue(quint64 value, int digits) {
     return QStringLiteral("0x") +
            QString::number(value, 16).toUpper().rightJustified(digits, QLatin1Char('0'));
 }
-
-QString formatOffset(std::size_t offset) { return hexValue(static_cast<quint64>(offset), 4); }
 
 QString timestampText(quint32 value) {
     if (value == 0) {
@@ -124,81 +121,70 @@ QString magicDescription(quint16 magic) {
     }
 }
 
-void addRow(QVector<HeaderField>& rows, std::size_t offset, const char* name, const QString& value,
+void addRow(QVector<HeaderField>& rows, const char* name, const QString& value,
             const QString& description) {
-    rows.append({formatOffset(offset), QString::fromLatin1(name), value, description});
+    rows.append({QString::fromLatin1(name), value, description});
 }
 
 QVector<HeaderField> dosRows(const DosHeader& header) {
     QVector<HeaderField> rows;
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_magic), "e_magic", hexValue(header.magic(), 4),
+    addRow(rows, "e_magic", hexValue(header.magic(), 4),
            QCoreApplication::translate("PeHeadersWidget", "MZ signature"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_cblp), "e_cblp",
-           hexValue(header.bytesOnLastPage(), 4),
+    addRow(rows, "e_cblp", hexValue(header.bytesOnLastPage(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Bytes on last page of file"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_cp), "e_cp", hexValue(header.pagesInFile(), 4),
+    addRow(rows, "e_cp", hexValue(header.pagesInFile(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Pages in file"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_crlc), "e_crlc", hexValue(header.relocations(), 4),
+    addRow(rows, "e_crlc", hexValue(header.relocations(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Relocations"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_cparhdr), "e_cparhdr",
-           hexValue(header.headerParagraphs(), 4),
+    addRow(rows, "e_cparhdr", hexValue(header.headerParagraphs(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Size of header in paragraphs"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_minalloc), "e_minalloc",
-           hexValue(header.minimumExtraParagraphs(), 4),
+    addRow(rows, "e_minalloc", hexValue(header.minimumExtraParagraphs(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Minimum extra paragraphs needed"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_maxalloc), "e_maxalloc",
-           hexValue(header.maximumExtraParagraphs(), 4),
+    addRow(rows, "e_maxalloc", hexValue(header.maximumExtraParagraphs(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Maximum extra paragraphs needed"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_ss), "e_ss", hexValue(header.initialSs(), 4),
+    addRow(rows, "e_ss", hexValue(header.initialSs(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Initial relative SS value"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_sp), "e_sp", hexValue(header.initialSp(), 4),
+    addRow(rows, "e_sp", hexValue(header.initialSp(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Initial SP value"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_csum), "e_csum", hexValue(header.checksum(), 4),
+    addRow(rows, "e_csum", hexValue(header.checksum(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Checksum"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_ip), "e_ip", hexValue(header.initialIp(), 4),
+    addRow(rows, "e_ip", hexValue(header.initialIp(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Initial IP value"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_cs), "e_cs", hexValue(header.initialCs(), 4),
+    addRow(rows, "e_cs", hexValue(header.initialCs(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Initial relative CS value"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_lfarlc), "e_lfarlc",
-           hexValue(header.relocationTableOffset(), 4),
+    addRow(rows, "e_lfarlc", hexValue(header.relocationTableOffset(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Address of relocation table"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_ovno), "e_ovno", hexValue(header.overlayNumber(), 4),
+    addRow(rows, "e_ovno", hexValue(header.overlayNumber(), 4),
            QCoreApplication::translate("PeHeadersWidget", "Overlay number"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_res), "e_res[4]", wordList(header.reserved()),
+    addRow(rows, "e_res[4]", wordList(header.reserved()),
            QCoreApplication::translate("PeHeadersWidget", "Reserved"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_oemid), "e_oemid", hexValue(header.oemId(), 4),
+    addRow(rows, "e_oemid", hexValue(header.oemId(), 4),
            QCoreApplication::translate("PeHeadersWidget", "OEM identifier"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_oeminfo), "e_oeminfo", hexValue(header.oemInfo(), 4),
+    addRow(rows, "e_oeminfo", hexValue(header.oemInfo(), 4),
            QCoreApplication::translate("PeHeadersWidget", "OEM information"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_res2), "e_res2[10]", wordList(header.reserved2()),
+    addRow(rows, "e_res2[10]", wordList(header.reserved2()),
            QCoreApplication::translate("PeHeadersWidget", "Reserved"));
-    addRow(rows, offsetof(IMAGE_DOS_HEADER, e_lfanew), "e_lfanew",
-           hexValue(header.ntHeadersOffset(), 8),
+    addRow(rows, "e_lfanew", hexValue(header.ntHeadersOffset(), 8),
            QCoreApplication::translate("PeHeadersWidget", "File offset of the NT headers"));
     return rows;
 }
 
 QVector<HeaderField> fileRows(const FileHeader& header) {
     QVector<HeaderField> rows;
-    addRow(rows, offsetof(IMAGE_FILE_HEADER, Machine), "Machine", hexValue(header.machine(), 4),
-           machineDescription(header.machine()));
-    addRow(rows, offsetof(IMAGE_FILE_HEADER, NumberOfSections), "NumberOfSections",
-           hexValue(header.numberOfSections(), 4),
+    addRow(rows, "Machine", hexValue(header.machine(), 4), machineDescription(header.machine()));
+    addRow(rows, "NumberOfSections", hexValue(header.numberOfSections(), 4),
            QCoreApplication::translate("PeHeadersWidget", "%1 sections")
                .arg(static_cast<uint>(header.numberOfSections())));
-    addRow(rows, offsetof(IMAGE_FILE_HEADER, TimeDateStamp), "TimeDateStamp",
-           hexValue(header.timeDateStamp(), 8), timestampText(header.timeDateStamp()));
-    addRow(rows, offsetof(IMAGE_FILE_HEADER, PointerToSymbolTable), "PointerToSymbolTable",
-           hexValue(header.pointerToSymbolTable(), 8),
+    addRow(rows, "TimeDateStamp", hexValue(header.timeDateStamp(), 8),
+           timestampText(header.timeDateStamp()));
+    addRow(rows, "PointerToSymbolTable", hexValue(header.pointerToSymbolTable(), 8),
            QCoreApplication::translate("PeHeadersWidget", "File offset of the COFF symbol table"));
-    addRow(rows, offsetof(IMAGE_FILE_HEADER, NumberOfSymbols), "NumberOfSymbols",
-           hexValue(header.numberOfSymbols(), 8),
+    addRow(rows, "NumberOfSymbols", hexValue(header.numberOfSymbols(), 8),
            QCoreApplication::translate("PeHeadersWidget", "Number of COFF symbols"));
-    addRow(rows, offsetof(IMAGE_FILE_HEADER, SizeOfOptionalHeader), "SizeOfOptionalHeader",
-           hexValue(header.sizeOfOptionalHeader(), 4), byteCount(header.sizeOfOptionalHeader()));
+    addRow(rows, "SizeOfOptionalHeader", hexValue(header.sizeOfOptionalHeader(), 4),
+           byteCount(header.sizeOfOptionalHeader()));
     addRow(
-        rows, offsetof(IMAGE_FILE_HEADER, Characteristics), "Characteristics",
-        hexValue(header.characteristics(), 4),
+        rows, "Characteristics", hexValue(header.characteristics(), 4),
         joinFlags(
             header.characteristics(),
             {{IMAGE_FILE_RELOCS_STRIPPED,
@@ -234,69 +220,53 @@ QVector<HeaderField> optionalRows(const OptionalHeader& header) {
     constexpr bool is64 = std::is_same<T, IMAGE_OPTIONAL_HEADER64>::value;
     const int pointerDigits = is64 ? 16 : 8;
     QVector<HeaderField> rows;
-    addRow(rows, offsetof(T, Magic), "Magic", hexValue(header.magic(), 4),
-           magicDescription(header.magic()));
-    addRow(rows, offsetof(T, MajorLinkerVersion), "MajorLinkerVersion",
-           hexValue(header.linkerVersion().first, 2),
+    addRow(rows, "Magic", hexValue(header.magic(), 4), magicDescription(header.magic()));
+    addRow(rows, "MajorLinkerVersion", hexValue(header.linkerVersion().first, 2),
            QCoreApplication::translate("PeHeadersWidget", "Linker major version"));
-    addRow(rows, offsetof(T, MinorLinkerVersion), "MinorLinkerVersion",
-           hexValue(header.linkerVersion().second, 2),
+    addRow(rows, "MinorLinkerVersion", hexValue(header.linkerVersion().second, 2),
            QCoreApplication::translate("PeHeadersWidget", "Linker minor version"));
-    addRow(rows, offsetof(T, SizeOfCode), "SizeOfCode", hexValue(header.sizeOfCode(), 8),
-           byteCount(header.sizeOfCode()));
-    addRow(rows, offsetof(T, SizeOfInitializedData), "SizeOfInitializedData",
-           hexValue(header.sizeOfInitializedData(), 8), byteCount(header.sizeOfInitializedData()));
-    addRow(rows, offsetof(T, SizeOfUninitializedData), "SizeOfUninitializedData",
-           hexValue(header.sizeOfUninitializedData(), 8),
+    addRow(rows, "SizeOfCode", hexValue(header.sizeOfCode(), 8), byteCount(header.sizeOfCode()));
+    addRow(rows, "SizeOfInitializedData", hexValue(header.sizeOfInitializedData(), 8),
+           byteCount(header.sizeOfInitializedData()));
+    addRow(rows, "SizeOfUninitializedData", hexValue(header.sizeOfUninitializedData(), 8),
            byteCount(header.sizeOfUninitializedData()));
-    addRow(rows, offsetof(T, AddressOfEntryPoint), "AddressOfEntryPoint",
-           hexValue(header.entryPointRva(), 8),
+    addRow(rows, "AddressOfEntryPoint", hexValue(header.entryPointRva(), 8),
            QCoreApplication::translate("PeHeadersWidget", "RVA of the entry point"));
-    addRow(rows, offsetof(T, BaseOfCode), "BaseOfCode", hexValue(header.baseOfCode(), 8),
+    addRow(rows, "BaseOfCode", hexValue(header.baseOfCode(), 8),
            QCoreApplication::translate("PeHeadersWidget", "RVA of the beginning of code"));
     if constexpr (std::is_same<T, IMAGE_OPTIONAL_HEADER32>::value) {
         const std::optional<quint32> baseOfData = header.baseOfData();
-        addRow(rows, offsetof(T, BaseOfData), "BaseOfData", hexValue(*baseOfData, 8),
+        addRow(rows, "BaseOfData", hexValue(*baseOfData, 8),
                QCoreApplication::translate("PeHeadersWidget", "RVA of the beginning of data"));
     }
-    addRow(rows, offsetof(T, ImageBase), "ImageBase", hexValue(header.imageBase(), pointerDigits),
+    addRow(rows, "ImageBase", hexValue(header.imageBase(), pointerDigits),
            QCoreApplication::translate("PeHeadersWidget", "Preferred load address"));
-    addRow(rows, offsetof(T, SectionAlignment), "SectionAlignment",
-           hexValue(header.sectionAlignment(), 8),
+    addRow(rows, "SectionAlignment", hexValue(header.sectionAlignment(), 8),
            QCoreApplication::translate("PeHeadersWidget", "Alignment of sections in memory"));
-    addRow(rows, offsetof(T, FileAlignment), "FileAlignment", hexValue(header.fileAlignment(), 8),
+    addRow(rows, "FileAlignment", hexValue(header.fileAlignment(), 8),
            QCoreApplication::translate("PeHeadersWidget", "Alignment of sections in the file"));
-    addRow(rows, offsetof(T, MajorOperatingSystemVersion), "MajorOperatingSystemVersion",
-           hexValue(header.operatingSystemVersion().first, 4),
+    addRow(rows, "MajorOperatingSystemVersion", hexValue(header.operatingSystemVersion().first, 4),
            QCoreApplication::translate("PeHeadersWidget", "Required OS major version"));
-    addRow(rows, offsetof(T, MinorOperatingSystemVersion), "MinorOperatingSystemVersion",
-           hexValue(header.operatingSystemVersion().second, 4),
+    addRow(rows, "MinorOperatingSystemVersion", hexValue(header.operatingSystemVersion().second, 4),
            QCoreApplication::translate("PeHeadersWidget", "Required OS minor version"));
-    addRow(rows, offsetof(T, MajorImageVersion), "MajorImageVersion",
-           hexValue(header.imageVersion().first, 4),
+    addRow(rows, "MajorImageVersion", hexValue(header.imageVersion().first, 4),
            QCoreApplication::translate("PeHeadersWidget", "Image major version"));
-    addRow(rows, offsetof(T, MinorImageVersion), "MinorImageVersion",
-           hexValue(header.imageVersion().second, 4),
+    addRow(rows, "MinorImageVersion", hexValue(header.imageVersion().second, 4),
            QCoreApplication::translate("PeHeadersWidget", "Image minor version"));
-    addRow(rows, offsetof(T, MajorSubsystemVersion), "MajorSubsystemVersion",
-           hexValue(header.subsystemVersion().first, 4),
+    addRow(rows, "MajorSubsystemVersion", hexValue(header.subsystemVersion().first, 4),
            QCoreApplication::translate("PeHeadersWidget", "Required subsystem major version"));
-    addRow(rows, offsetof(T, MinorSubsystemVersion), "MinorSubsystemVersion",
-           hexValue(header.subsystemVersion().second, 4),
+    addRow(rows, "MinorSubsystemVersion", hexValue(header.subsystemVersion().second, 4),
            QCoreApplication::translate("PeHeadersWidget", "Required subsystem minor version"));
-    addRow(rows, offsetof(T, Win32VersionValue), "Win32VersionValue",
-           hexValue(header.win32VersionValue(), 8),
+    addRow(rows, "Win32VersionValue", hexValue(header.win32VersionValue(), 8),
            QCoreApplication::translate("PeHeadersWidget", "Reserved"));
-    addRow(rows, offsetof(T, SizeOfImage), "SizeOfImage", hexValue(header.sizeOfImage(), 8),
-           byteCount(header.sizeOfImage()));
-    addRow(rows, offsetof(T, SizeOfHeaders), "SizeOfHeaders", hexValue(header.sizeOfHeaders(), 8),
+    addRow(rows, "SizeOfImage", hexValue(header.sizeOfImage(), 8), byteCount(header.sizeOfImage()));
+    addRow(rows, "SizeOfHeaders", hexValue(header.sizeOfHeaders(), 8),
            byteCount(header.sizeOfHeaders()));
-    addRow(rows, offsetof(T, CheckSum), "CheckSum", hexValue(header.checksum(), 8),
+    addRow(rows, "CheckSum", hexValue(header.checksum(), 8),
            QCoreApplication::translate("PeHeadersWidget", "Image checksum"));
-    addRow(rows, offsetof(T, Subsystem), "Subsystem", hexValue(header.subsystem(), 4),
+    addRow(rows, "Subsystem", hexValue(header.subsystem(), 4),
            subsystemDescription(header.subsystem()));
-    addRow(rows, offsetof(T, DllCharacteristics), "DllCharacteristics",
-           hexValue(header.dllCharacteristics(), 4),
+    addRow(rows, "DllCharacteristics", hexValue(header.dllCharacteristics(), 4),
            joinFlags(
                header.dllCharacteristics(),
                {{IMAGE_DLLCHARACTERISTICS_HIGH_ENTROPY_VA,
@@ -319,22 +289,17 @@ QVector<HeaderField> optionalRows(const OptionalHeader& header) {
                  QT_TRANSLATE_NOOP("PeHeadersWidget", "Control Flow Guard")},
                 {IMAGE_DLLCHARACTERISTICS_TERMINAL_SERVER_AWARE,
                  QT_TRANSLATE_NOOP("PeHeadersWidget", "Terminal Server aware")}}));
-    addRow(rows, offsetof(T, SizeOfStackReserve), "SizeOfStackReserve",
-           hexValue(header.sizeOfStackReserve(), pointerDigits),
+    addRow(rows, "SizeOfStackReserve", hexValue(header.sizeOfStackReserve(), pointerDigits),
            QCoreApplication::translate("PeHeadersWidget", "Stack reserve size"));
-    addRow(rows, offsetof(T, SizeOfStackCommit), "SizeOfStackCommit",
-           hexValue(header.sizeOfStackCommit(), pointerDigits),
+    addRow(rows, "SizeOfStackCommit", hexValue(header.sizeOfStackCommit(), pointerDigits),
            QCoreApplication::translate("PeHeadersWidget", "Stack commit size"));
-    addRow(rows, offsetof(T, SizeOfHeapReserve), "SizeOfHeapReserve",
-           hexValue(header.sizeOfHeapReserve(), pointerDigits),
+    addRow(rows, "SizeOfHeapReserve", hexValue(header.sizeOfHeapReserve(), pointerDigits),
            QCoreApplication::translate("PeHeadersWidget", "Heap reserve size"));
-    addRow(rows, offsetof(T, SizeOfHeapCommit), "SizeOfHeapCommit",
-           hexValue(header.sizeOfHeapCommit(), pointerDigits),
+    addRow(rows, "SizeOfHeapCommit", hexValue(header.sizeOfHeapCommit(), pointerDigits),
            QCoreApplication::translate("PeHeadersWidget", "Heap commit size"));
-    addRow(rows, offsetof(T, LoaderFlags), "LoaderFlags", hexValue(header.loaderFlags(), 8),
+    addRow(rows, "LoaderFlags", hexValue(header.loaderFlags(), 8),
            QCoreApplication::translate("PeHeadersWidget", "Reserved"));
-    addRow(rows, offsetof(T, NumberOfRvaAndSizes), "NumberOfRvaAndSizes",
-           hexValue(header.numberOfRvaAndSizes(), 8),
+    addRow(rows, "NumberOfRvaAndSizes", hexValue(header.numberOfRvaAndSizes(), 8),
            QCoreApplication::translate("PeHeadersWidget", "Number of data directories"));
     return rows;
 }

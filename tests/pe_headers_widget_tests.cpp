@@ -33,17 +33,17 @@ void testIndependentUpdates(PeFile& pe32, PeFile& pe64) {
     widget.setDosHeader(&pe32.dosHeader());
     require(dos->rowCount() == 19 && file->rowCount() == 0 && optional->rowCount() == 0,
             "Updating the DOS header changed another table");
-    require(dos->item(18, 1)->text() == QStringLiteral("e_lfanew"), "DOS field name is missing");
+    require(dos->item(18, 0)->text() == QStringLiteral("e_lfanew"), "DOS field name is missing");
 
     widget.setFileHeader(&pe32.ntHeaders().fileHeader());
     require(dos->rowCount() == 19 && file->rowCount() == 7 && optional->rowCount() == 0,
             "Updating the file header changed another table");
-    require(file->item(0, 2)->text() == QStringLiteral("0x014C"), "File header value is incorrect");
+    require(file->item(0, 1)->text() == QStringLiteral("0x014C"), "File header value is incorrect");
 
     widget.setOptionalHeader(&pe32.ntHeaders().optionalHeader());
     require(dos->rowCount() == 19 && file->rowCount() == 7 && optional->rowCount() == 30,
             "Updating the optional header changed another table");
-    require(optional->item(0, 2)->text() == QStringLiteral("0x010B"),
+    require(optional->item(0, 1)->text() == QStringLiteral("0x010B"),
             "Optional header value is incorrect");
 
     // Replacing one header must not reload the other two.
@@ -53,9 +53,9 @@ void testIndependentUpdates(PeFile& pe32, PeFile& pe64) {
 
     widget.setPeFile(&pe64);
     require(optional->rowCount() == 29, "PE32+ optional header has the wrong fields");
-    require(optional->item(0, 2)->text() == QStringLiteral("0x020B"),
+    require(optional->item(0, 1)->text() == QStringLiteral("0x020B"),
             "PE32+ optional header value is incorrect");
-    require(file->item(0, 2)->text() == QStringLiteral("0x8664"),
+    require(file->item(0, 1)->text() == QStringLiteral("0x8664"),
             "x64 file header value is incorrect");
 
     widget.setDosHeader(nullptr);
@@ -101,14 +101,14 @@ void testTitlesAndColumns() {
     }
 
     QTableWidget* dos = table(widget, "dosHeaderTable");
-    require(dos->horizontalHeaderItem(0)->text() == QStringLiteral("Offset") &&
-                dos->horizontalHeaderItem(1)->text() == QStringLiteral("Field") &&
-                dos->horizontalHeaderItem(2)->text() == QStringLiteral("Value") &&
-                dos->horizontalHeaderItem(3)->text() == QStringLiteral("Description"),
+    require(dos->columnCount() == 3 &&
+                dos->horizontalHeaderItem(0)->text() == QStringLiteral("Field") &&
+                dos->horizontalHeaderItem(1)->text() == QStringLiteral("Value") &&
+                dos->horizontalHeaderItem(2)->text() == QStringLiteral("Description"),
             "Header table columns are incorrect");
 
     widget.retranslateUi();
-    require(dos->horizontalHeaderItem(1)->text() == QStringLiteral("Field"),
+    require(dos->horizontalHeaderItem(0)->text() == QStringLiteral("Field"),
             "retranslateUi changed English column names");
 }
 }  // namespace

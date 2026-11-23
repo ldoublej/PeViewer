@@ -9,7 +9,6 @@ class QTableWidget;
 
 // One row of a read-only PE header table.
 struct HeaderField {
-    QString offset;
     QString name;
     QString value;
     QString description;

@@ -391,14 +391,14 @@ void testEditorViews() {
     require(dosTable->rowCount() == 19 && fileTable->rowCount() == 7 &&
                 optionalTable->rowCount() == 30,
             "PE header tables have unexpected row counts");
-    require(dosTable->item(18, 1)->text() == QStringLiteral("e_lfanew") &&
-                dosTable->item(18, 2)->text() == QStringLiteral("0x00000080"),
+    require(dosTable->item(18, 0)->text() == QStringLiteral("e_lfanew") &&
+                dosTable->item(18, 1)->text() == QStringLiteral("0x00000080"),
             "DOS header values were not loaded");
-    require(fileTable->item(0, 1)->text() == QStringLiteral("Machine") &&
-                fileTable->item(0, 2)->text() == QStringLiteral("0x014C"),
+    require(fileTable->item(0, 0)->text() == QStringLiteral("Machine") &&
+                fileTable->item(0, 1)->text() == QStringLiteral("0x014C"),
             "File header values were not loaded");
-    require(optionalTable->item(0, 1)->text() == QStringLiteral("Magic") &&
-                optionalTable->item(0, 2)->text() == QStringLiteral("0x010B"),
+    require(optionalTable->item(0, 0)->text() == QStringLiteral("Magic") &&
+                optionalTable->item(0, 1)->text() == QStringLiteral("0x010B"),
             "Optional header values were not loaded");
 
     // Home switches the central page; the view tab restores it.
@@ -420,7 +420,7 @@ void testEditorViews() {
     auto* dosTitle = dosSection ? dosSection->findChild<QLabel*>(QStringLiteral("headerTableTitle"))
                                 : nullptr;
     require(dosTitle && dosTitle->text() == QStringLiteral("DOS 头") &&
-                dosTable->horizontalHeaderItem(1)->text() == QStringLiteral("字段") &&
+                dosTable->horizontalHeaderItem(0)->text() == QStringLiteral("字段") &&
                 headersPanel->panelName() == QStringLiteral("视图"),
             "PE header tables or Ribbon panel were not retranslated");
     require(languages.setLanguage(QStringLiteral("en")), "Could not switch to English");
@@ -429,7 +429,7 @@ void testEditorViews() {
                 dependencyPage->categoryName() == QStringLiteral("Dependency"),
             "View tab titles were not restored");
     require(dosTitle->text() == QStringLiteral("DOS Header") &&
-                dosTable->horizontalHeaderItem(1)->text() == QStringLiteral("Field") &&
+                dosTable->horizontalHeaderItem(0)->text() == QStringLiteral("Field") &&
                 headersPanel->panelName() == QStringLiteral("View"),
             "PE header titles were not restored");
 

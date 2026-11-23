@@ -12,7 +12,7 @@
 #include <QVBoxLayout>
 
 namespace {
-enum Column : quint8 { OffsetColumn, FieldColumn, ValueColumn, DescriptionColumn, ColumnCount };
+enum Column : quint8 { FieldColumn, ValueColumn, DescriptionColumn, ColumnCount };
 
 QFont monospaceFont() { return QFontDatabase::systemFont(QFontDatabase::FixedFont); }
 
@@ -62,11 +62,9 @@ HeaderTableWidget::HeaderTableWidget(QWidget* parent)
     header->setSectionsMovable(false);
     header->setStretchLastSection(false);
     header->setMinimumSectionSize(48);
-    header->setSectionResizeMode(OffsetColumn, QHeaderView::Fixed);
     header->setSectionResizeMode(FieldColumn, QHeaderView::Stretch);
     header->setSectionResizeMode(ValueColumn, QHeaderView::Interactive);
     header->setSectionResizeMode(DescriptionColumn, QHeaderView::Stretch);
-    m_table->setColumnWidth(OffsetColumn, 64);
     m_table->setColumnWidth(ValueColumn, 150);
 
     header->setStyleSheet(
@@ -97,7 +95,6 @@ void HeaderTableWidget::setRows(const QVector<HeaderField>& rows) {
     m_table->setRowCount(rows.size());
     for (int row = 0; row < rows.size(); ++row) {
         const HeaderField& field = rows.at(row);
-        m_table->setItem(row, OffsetColumn, makeItem(field.offset, mono));
         m_table->setItem(row, FieldColumn, makeItem(field.name, mono));
         m_table->setItem(row, ValueColumn, makeItem(field.value, mono));
         m_table->setItem(row, DescriptionColumn, makeItem(field.description));
@@ -116,8 +113,7 @@ void HeaderTableWidget::clearRows() { setRows({}); }
 
 void HeaderTableWidget::retranslateUi() {
     m_table->setHorizontalHeaderLabels(
-        {QCoreApplication::translate("HeaderTableWidget", "Offset"),
-         QCoreApplication::translate("HeaderTableWidget", "Field"),
+        {QCoreApplication::translate("HeaderTableWidget", "Field"),
          QCoreApplication::translate("HeaderTableWidget", "Value"),
          QCoreApplication::translate("HeaderTableWidget", "Description")});
 }
