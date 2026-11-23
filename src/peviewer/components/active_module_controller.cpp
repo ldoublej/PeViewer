@@ -37,10 +37,16 @@ ActiveModuleController::ActiveModuleController(QObject* parent) : QObject(parent
                 m_document = document;
                 m_selector->setContext(document->graph(), document->activeModule());
             });
+    // Destroy the top-level dialog while QApplication is still fully alive. Deleting
+    // a widget from a QApplication child's destructor happens too late during shutdown.
+    connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this] {
+        delete m_selector.data();
+        m_selector = nullptr;
+    });
     retranslateUi();
 }
 
-ActiveModuleController::~ActiveModuleController() { delete m_selector.data(); }
+ActiveModuleController::~ActiveModuleController() = default;
 
 SARibbonPanel* ActiveModuleController::addRibbonPanel(SARibbonCategory* page) {
     if (!page) {
