@@ -14,28 +14,40 @@ set(PROJECT_SOURCES
     editor_host.cpp
     editor_registration.h
     editor_registration.cpp
-    editors/pe_editor.h
-    editors/pe_editor.cpp
-    editors/dependency_tree_editor_view.h
-    editors/dependency_tree_editor_view.cpp
-    editors/headers_editor_view.h
-    editors/headers_editor_view.cpp
-    components/active_module_controller.h
-    components/active_module_controller.cpp
-    components/active_module_selector.h
-    components/active_module_selector.cpp
-    components/header_table_widget.h
-    components/header_table_widget.cpp
-    components/pe_headers_widget.h
-    components/pe_headers_widget.cpp
-    components/dependency_tree_widget.h
-    components/dependency_tree_widget.cpp
-    components/dependency_tree_view.h
-    components/dependency_tree_view.cpp
-    components/dependency_tree_model.h
-    components/dependency_tree_model.cpp
-    components/dependency_tree_delegate.h
-    components/dependency_tree_delegate.cpp
+)
+
+# Sources outside the executable target that contain translatable strings.
+set(TRANSLATION_SOURCES
+    ${PROJECT_SOURCES}
+    ../editorsupport/editor.cpp
+    ../editorsupport/editor.h
+    ../editorsupport/editor_view.h
+    ../editorsupport/editor_view_registry.cpp
+    ../editorsupport/editor_view_registry.h
+    ../editors/pe_editor.cpp
+    ../editors/pe_editor.h
+    ../editors/dependency_tree_editor_view.cpp
+    ../editors/dependency_tree_editor_view.h
+    ../editors/headers_editor_view.cpp
+    ../editors/headers_editor_view.h
+    ../components/active_module_controller.cpp
+    ../components/active_module_controller.h
+    ../components/active_module_selector.cpp
+    ../components/active_module_selector.h
+    ../components/dependency_tree_delegate.cpp
+    ../components/dependency_tree_delegate.h
+    ../components/dependency_tree_model.cpp
+    ../components/dependency_tree_model.h
+    ../components/dependency_tree_view.cpp
+    ../components/dependency_tree_view.h
+    ../components/dependency_tree_widget.cpp
+    ../components/dependency_tree_widget.h
+    ../components/header_table_widget.cpp
+    ../components/header_table_widget.h
+    ../components/navigation_tree_widget.cpp
+    ../components/navigation_tree_widget.h
+    ../components/pe_headers_widget.cpp
+    ../components/pe_headers_widget.h
 )
 
 set(TS_FILES
@@ -59,7 +71,7 @@ configure_file(translations.qrc.in translations.qrc @ONLY)
 
 add_custom_target(peviewer_translations DEPENDS ${QM_FILES})
 add_custom_target(peviewer_lupdate
-    COMMAND Qt${QT_VERSION_MAJOR}::lupdate ${PROJECT_SOURCES}
+    COMMAND Qt${QT_VERSION_MAJOR}::lupdate ${TRANSLATION_SOURCES}
         -no-obsolete -locations relative -ts ${TS_FILES}
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
     COMMENT "Updating PeViewer translation catalogs"
@@ -79,6 +91,9 @@ target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE
+        editors
+        components
+        editorsupport
         parse
         document
         datasource

@@ -1,0 +1,37 @@
+project(components LANGUAGES CXX)
+
+add_library(${PROJECT_NAME} STATIC
+    active_module_controller.cpp
+    active_module_controller.h
+    active_module_selector.cpp
+    active_module_selector.h
+    dependency_tree_delegate.cpp
+    dependency_tree_delegate.h
+    dependency_tree_model.cpp
+    dependency_tree_model.h
+    dependency_tree_view.cpp
+    dependency_tree_view.h
+    dependency_tree_widget.cpp
+    dependency_tree_widget.h
+    header_table_widget.cpp
+    header_table_widget.h
+    navigation_tree_widget.cpp
+    navigation_tree_widget.h
+    pe_headers_widget.cpp
+    pe_headers_widget.h
+)
+
+target_link_libraries(${PROJECT_NAME}
+    PUBLIC
+        Qt::Widgets
+        SARibbonBar::SARibbonBar
+        document
+        dependencies
+        parse
+)
+
+target_include_directories(${PROJECT_NAME}
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+)

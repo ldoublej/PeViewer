@@ -20,9 +20,10 @@ Qt 安装需要包含 Widgets、Svg、LinguistTools，以及 QWindowKit 使用�
 并自动保存选择；首次启动时，中文系统使用简体中文，其他系统使用英文。
 
 打开文档后，会出现该文档 Editor 的 Ribbon 页签，**一个页签对应一个 `EditorView`**，
-每个视图同时提供自己的页签面板和中央页面（当前实现为依赖树）。页签由 `src/editor`
-框架按 `EditorViewRegistry` 创建，视图实现位于 `src/peviewer/editors/`；
-程序在 `main()` 中通过 `registerPeEditorViews()` 完成注册。完整设计见
+每个视图同时提供自己的页签面板和中央页面（当前包含头信息和依赖树）。页签由
+`src/editorsupport` 框架按 `EditorViewRegistry` 创建，视图实现位于 `src/editors/`，
+可复用控件位于 `src/components/`；程序在 `main()` 中通过 `registerPeEditorViews()`
+完成注册。完整设计见
 [docs/editor-architecture.md](docs/editor-architecture.md)。
 
 翻译文件位于 `src/peviewer/translations/`。构建时，Qt Linguist 的 `lrelease`

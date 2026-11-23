@@ -1,0 +1,25 @@
+project(editors LANGUAGES CXX)
+
+add_library(${PROJECT_NAME} STATIC
+    pe_editor.cpp
+    pe_editor.h
+    dependency_tree_editor_view.cpp
+    dependency_tree_editor_view.h
+    headers_editor_view.cpp
+    headers_editor_view.h
+)
+
+target_link_libraries(${PROJECT_NAME}
+    PUBLIC
+        Qt::Widgets
+        SARibbonBar::SARibbonBar
+        editorsupport
+        components
+        document
+)
+
+target_include_directories(${PROJECT_NAME}
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/..
+)

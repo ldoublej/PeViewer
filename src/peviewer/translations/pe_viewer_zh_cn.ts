@@ -4,7 +4,7 @@
 <context>
     <name>ActiveModuleController</name>
     <message>
-        <location filename="../components/active_module_controller.cpp" line="+50"/>
+        <location filename="../../components/active_module_controller.cpp" line="+56"/>
         <location line="+11"/>
         <source>Module</source>
         <translation>模块</translation>
@@ -18,7 +18,7 @@
 <context>
     <name>ActiveModuleSelector</name>
     <message>
-        <location filename="../components/active_module_selector.cpp" line="+14"/>
+        <location filename="../../components/active_module_selector.cpp" line="+14"/>
         <location line="+39"/>
         <source>Select Active Module</source>
         <translation>选择当前模块</translation>
@@ -44,7 +44,7 @@
 <context>
     <name>DependencyTreeEditorView</name>
     <message>
-        <location filename="../editors/dependency_tree_editor_view.cpp" line="+33"/>
+        <location filename="../../editors/dependency_tree_editor_view.cpp" line="+33"/>
         <source>Dependency</source>
         <translation>依赖</translation>
     </message>
@@ -64,7 +64,7 @@
 <context>
     <name>DependencyTreeModel</name>
     <message>
-        <location filename="../components/dependency_tree_model.cpp" line="+275"/>
+        <location filename="../../components/dependency_tree_model.cpp" line="+275"/>
         <source>API Set</source>
         <translation>API Set</translation>
     </message>
@@ -132,7 +132,7 @@
 <context>
     <name>HeaderTableWidget</name>
     <message>
-        <location filename="../components/header_table_widget.cpp" line="+116"/>
+        <location filename="../../components/header_table_widget.cpp" line="+116"/>
         <source>Field</source>
         <translation>字段</translation>
     </message>
@@ -150,7 +150,7 @@
 <context>
     <name>HeadersEditorView</name>
     <message>
-        <location filename="../editors/headers_editor_view.cpp" line="+32"/>
+        <location filename="../../editors/headers_editor_view.cpp" line="+32"/>
         <source>Headers</source>
         <translation>头信息</translation>
     </message>
@@ -170,7 +170,7 @@
 <context>
     <name>PeHeadersWidget</name>
     <message>
-        <location filename="../components/pe_headers_widget.cpp" line="+28"/>
+        <location filename="../../components/pe_headers_widget.cpp" line="+28"/>
         <source>Not set</source>
         <translation>未设置</translation>
     </message>
