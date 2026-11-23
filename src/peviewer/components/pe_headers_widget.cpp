@@ -15,7 +15,7 @@
 
 #include "header_table_widget.h"
 #include "headers.h"
-#include "pe_file.h"
+#include "pe_module.h"
 
 namespace {
 QString hexValue(quint64 value, int digits) {
@@ -336,7 +336,7 @@ PeHeadersWidget::PeHeadersWidget(QWidget* parent) : QWidget(parent) {
     retranslateUi();
 }
 
-void PeHeadersWidget::setPeFile(const PeFile* file) {
+void PeHeadersWidget::setPeModule(const PeModule* file) {
     setDosHeader(file ? &file->dosHeader() : nullptr);
     setFileHeader(file ? &file->ntHeaders().fileHeader() : nullptr);
     setOptionalHeader(file ? &file->ntHeaders().optionalHeader() : nullptr);

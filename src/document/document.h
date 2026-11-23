@@ -6,12 +6,12 @@
 #include <memory>
 
 #include "file_module_locator.h"
-#include "pe_file_store.h"
+#include "pe_module_store.h"
 
 class DependencyGraph;
 class Editor;
 class ModuleNode;
-class PeFile;
+class PeModule;
 class PeFileDataSource;
 
 // 一次打开的会话：持有根文件、数据源、依赖文件、依赖图，以及该文档的 Editor。
@@ -32,9 +32,9 @@ public:
 
     // Absolute path of the opened file.
     const QString& path() const { return m_path; }
-    const PeFile& peFile() const;
+    const PeModule& peModule() const;
     const DependencyGraph& graph() const;
-    const PeFileStore& files() const { return m_files; }
+    const PeModuleStore& files() const { return m_files; }
     // nullptr only when the document was created without an editor factory.
     Editor* editor() const { return m_editor.get(); }
 
@@ -51,8 +51,8 @@ private:
     // Destruction order matters: the editor (views) is destroyed before the graph,
     // the graph before the store and the root file, which borrow the data source.
     std::unique_ptr<PeFileDataSource> m_dataSource;
-    std::unique_ptr<PeFile> m_peFile;
-    PeFileStore m_files;
+    std::unique_ptr<PeModule> m_peModule;
+    PeModuleStore m_files;
     std::unique_ptr<DependencyGraph> m_graph;
     const ModuleNode* m_activeModule = nullptr;
     std::unique_ptr<Editor> m_editor;

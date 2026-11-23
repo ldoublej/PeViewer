@@ -48,7 +48,7 @@ Ribbon 只有「主页」一个页签（里面只有语言面板），「文件�
 
 | 类型 | 职责 | 数量 |
 |---|---|---|
-| `Document` | 一次打开的会话：数据源、根 `PeFile`、`PeFileStore`、依赖图，以及它的 `Editor` | 1 文件 : 1 文档 |
+| `Document` | 一次打开的会话：数据源、根 `PeModule`、`PeModuleStore`、依赖图，以及它的 `Editor` | 1 文件 : 1 文档 |
 | `DocumentManager` | 单例。`open/find/activate/close/closeAll`，维护文档列表与当前文档 | 1 |
 | `Editor` | 文档的呈现容器：显示名、能否关闭、视图集合 | 1 文档 : 1 Editor |
 | `EditorView` | 一个 Ribbon 页签 + 一个中央页面；负责面板/动作与页面 UI | 1 Editor : N 视图 |
@@ -264,11 +264,11 @@ private:
 #include <memory>
 
 #include "file_module_locator.h"
-#include "pe_file_store.h"
+#include "pe_module_store.h"
 
 class DependencyGraph;
 class Editor;
-class PeFile;
+class PeModule;
 class PeFileDataSource;
 
 // 一次打开的会话：持有根文件、数据源、依赖文件、依赖图，以及该文档的 Editor。
@@ -287,19 +287,19 @@ public:
     Document& operator=(const Document&) = delete;
 
     const QString& path() const { return m_path; }
-    const PeFile& peFile() const;
+    const PeModule& peModule() const;
     const DependencyGraph& graph() const;
-    const PeFileStore& files() const { return m_files; }
+    const PeModuleStore& files() const { return m_files; }
     // nullptr only when the document was created without an editor factory.
     Editor* editor() const { return m_editor.get(); }
 
 private:
     QString m_path;
-    // 析构顺序：editor → graph → store → 根 PeFile → 数据源。
+    // 析构顺序：editor → graph → store → 根 PeModule → 数据源。
     // m_editor 最后声明，因此最先析构，视图不会碰到已释放的图。
     std::unique_ptr<PeFileDataSource> m_dataSource;
-    std::unique_ptr<PeFile> m_peFile;
-    PeFileStore m_files;
+    std::unique_ptr<PeModule> m_peModule;
+    PeModuleStore m_files;
     std::unique_ptr<DependencyGraph> m_graph;
     std::unique_ptr<Editor> m_editor;
 };
@@ -544,7 +544,7 @@ PeViewer::on_actionOpen_triggered
  └─ DocumentManager::open(path)                  // 抛异常 → QMessageBox 提示
       ├─ 已打开？find() → activate → return
       ├─ new Document(path, options, editorFactory)
-      │    ├─ PeFileDataSource / PeFile / PeFileStore / DependencyGraph   // 失败抛异常
+      │    ├─ PeFileDataSource / PeModule / PeModuleStore / DependencyGraph   // 失败抛异常
       │    ├─ EditorFactory → PeEditor(document)
       │    └─ Editor::attachRegisteredViews() → 按 order 建 DependencyTreeEditorView
       ├─ push_back / emit documentOpened

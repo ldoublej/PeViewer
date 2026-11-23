@@ -9,7 +9,7 @@
 #include "parse_error.h"
 
 class PeDataSource;
-class PeFile;
+class PeModule;
 
 class ImportEntry {
 public:
@@ -57,12 +57,12 @@ private:
 class Imports {
 public:
     Imports() = default;
-    void parse(const PeDataSource& source, const PeFile& file);
+    void parse(const PeDataSource& source, const PeModule& file);
     const std::vector<ImportModule>& modules() const { return m_modules; }
 
 private:
-    friend class PeFile;
+    friend class PeModule;
     Q_DISABLE_COPY_MOVE(Imports)
-    void parse(const PeDataSource& source, const PeFile& file, quint64& stringBytes);
+    void parse(const PeDataSource& source, const PeModule& file, quint64& stringBytes);
     std::vector<ImportModule> m_modules;
 };

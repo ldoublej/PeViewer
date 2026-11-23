@@ -35,9 +35,9 @@ void apiSetHostReferences() {
     options.apiSet.addMapping(io, QStringLiteral("kernelbase.dll"), QStringLiteral("kernel32.dll"));
     options.apiSet.addMapping(eventing, QStringLiteral("kernelbase.dll"));
     PeFileDataSource source(dir.filePath(QStringLiteral("app.exe")));
-    PeFile root(source);
+    PeModule root(source);
     root.parse();
-    PeFileStore files;
+    PeModuleStore files;
     DependencyGraph graph(root, files, options);
     graph.build();
 
@@ -95,9 +95,9 @@ void realCyclesRemainVisible() {
     FileLocatorOptions options;
     options.apiSet.addMapping(contract, QStringLiteral("app.exe"));
     PeFileDataSource source(dir.filePath(QStringLiteral("app.exe")));
-    PeFile root(source);
+    PeModule root(source);
     root.parse();
-    PeFileStore files;
+    PeModuleStore files;
     DependencyGraph graph(root, files, options);
     graph.build();
     DependencyTreeModel model;
@@ -128,9 +128,9 @@ void tests() {
 // Optional integration check against a real executable and the local schema.
 void inspectFile(const QString& path) {
     PeFileDataSource source(path);
-    PeFile root(source);
+    PeModule root(source);
     root.parse();
-    PeFileStore files;
+    PeModuleStore files;
     DependencyGraph graph(root, files);
     graph.build();
     DependencyTreeModel model;

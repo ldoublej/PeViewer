@@ -1,4 +1,4 @@
-#include <pe_file.h>
+#include <pe_module.h>
 #include <pe_file_data_source.h>
 
 #include <QApplication>
@@ -21,7 +21,7 @@ QTableWidget* table(const PeHeadersWidget& widget, const char* name) {
     return result;
 }
 
-void testIndependentUpdates(PeFile& pe32, PeFile& pe64) {
+void testIndependentUpdates(PeModule& pe32, PeModule& pe64) {
     PeHeadersWidget widget;
     QTableWidget* dos = table(widget, "dosHeaderTable");
     QTableWidget* file = table(widget, "fileHeaderTable");
@@ -51,7 +51,7 @@ void testIndependentUpdates(PeFile& pe32, PeFile& pe64) {
     require(dos->rowCount() == 19 && file->rowCount() == 7 && optional->rowCount() == 30,
             "Replacing the DOS header reset another table");
 
-    widget.setPeFile(&pe64);
+    widget.setPeModule(&pe64);
     require(optional->rowCount() == 29, "PE32+ optional header has the wrong fields");
     require(optional->item(0, 1)->text() == QStringLiteral("0x020B"),
             "PE32+ optional header value is incorrect");
@@ -62,9 +62,9 @@ void testIndependentUpdates(PeFile& pe32, PeFile& pe64) {
     require(dos->rowCount() == 0 && file->rowCount() == 7 && optional->rowCount() == 29,
             "Clearing the DOS header changed another table");
 
-    widget.setPeFile(nullptr);
+    widget.setPeModule(nullptr);
     require(dos->rowCount() == 0 && file->rowCount() == 0 && optional->rowCount() == 0,
-            "setPeFile(nullptr) did not clear every table");
+            "setPeModule(nullptr) did not clear every table");
 }
 
 void testLayout() {
@@ -126,10 +126,10 @@ int main(int argc, char* argv[]) {
 
     try {
         PeFileDataSource source32(dir.filePath(QStringLiteral("x86.exe")));
-        PeFile pe32(source32);
+        PeModule pe32(source32);
         pe32.parse();
         PeFileDataSource source64(dir.filePath(QStringLiteral("x64.exe")));
-        PeFile pe64(source64);
+        PeModule pe64(source64);
         pe64.parse();
 
         testIndependentUpdates(pe32, pe64);

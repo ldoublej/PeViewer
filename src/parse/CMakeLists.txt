@@ -1,8 +1,8 @@
 project(parse LANGUAGES CXX)
 
 add_library(${PROJECT_NAME} STATIC
-    pe_file.cpp
-    pe_file.h
+    pe_module.cpp
+    pe_module.h
     headers.cpp
     headers.h
     sections.cpp

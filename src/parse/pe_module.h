@@ -11,18 +11,18 @@
 class PeDataSource; 
 
 // Owns parsed results and borrows the data source for each parse() call.
-class PeFile {
+class PeModule {
 public:
     // The source is borrowed and must remain valid whenever parse() is called.
-    explicit PeFile(const PeDataSource& source);
+    explicit PeModule(const PeDataSource& source);
     // Parses into this object; failure preserves the previous result.
     void parse();
-    ~PeFile();
+    ~PeModule();
 
     bool isParsed() const noexcept { return m_nt != nullptr; }
     const PeDataSource& dataSource() const { return m_source; }
 
-    // All returned references and pointers are borrowed from this PeFile.
+    // All returned references and pointers are borrowed from this PeModule.
     const DosHeader& dosHeader() const { return *m_dos; }
     const NtHeaders& ntHeaders() const { return *m_nt; }
     const Sections& sections() const { return *m_sections; }
@@ -34,7 +34,7 @@ public:
     std::optional<quint64> rvaToFileOffset(quint32 rva) const;
 
 private:
-    Q_DISABLE_COPY_MOVE(PeFile)
+    Q_DISABLE_COPY_MOVE(PeModule)
     const PeDataSource& m_source;
     DosHeader* m_dos = nullptr;
     NtHeaders* m_nt = nullptr;

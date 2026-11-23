@@ -63,6 +63,6 @@ void HeadersEditorView::updateTables() {
         return;
     }
     const ModuleNode* module = m_editor.document().activeModule();
-    const PeFile* peFile = module ? &module->pe_file() : nullptr;
-    m_widget->setPeFile(peFile && peFile->isParsed() ? peFile : nullptr);
+    const PeModule* peFile = module ? &module->pe_module() : nullptr;
+    m_widget->setPeModule(peFile && peFile->isParsed() ? peFile : nullptr);
 }

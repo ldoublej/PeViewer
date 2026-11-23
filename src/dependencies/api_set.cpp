@@ -1,7 +1,7 @@
 #include "api_set.h"
 
 #include <pe_data_source.h>
-#include <pe_file.h>
+#include <pe_module.h>
 #include <pe_file_data_source.h>
 
 #include <cstring>
@@ -187,7 +187,7 @@ std::optional<ApiSetMap> ApiSetMap::parse(const QByteArray& bytes) {
 std::optional<ApiSetMap> ApiSetMap::load(const QString& schemaPath) {
     try {
         PeFileDataSource source(schemaPath);
-        PeFile file(source);
+        PeModule file(source);
         file.parse();
         const auto* section = file.sections().findByName(QStringLiteral(".apiset"));
         if (!section || section->rawSize() > MaxSchemaSize) {

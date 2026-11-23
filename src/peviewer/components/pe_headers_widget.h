@@ -6,7 +6,7 @@ class DosHeader;
 class FileHeader;
 class HeaderTableWidget;
 class OptionalHeader;
-class PeFile;
+class PeModule;
 
 // Read-only view of the three PE headers. Each table can be updated on its own.
 // Header objects are borrowed and must stay alive until the next update or clear().
@@ -17,7 +17,7 @@ public:
     explicit PeHeadersWidget(QWidget* parent = nullptr);
 
     // Updates all three tables from one parsed file; nullptr clears them.
-    void setPeFile(const PeFile* file);
+    void setPeModule(const PeModule* file);
 
     // Independent updates: changing one table leaves the other two untouched.
     void setDosHeader(const DosHeader* header);

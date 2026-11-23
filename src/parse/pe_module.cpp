@@ -1,12 +1,12 @@
-#include "pe_file.h"
+#include "pe_module.h"
 
 #include <pe_data_source.h>
 
 #include <utility>
 
-PeFile::PeFile(const PeDataSource& source) : m_source(source) {}
+PeModule::PeModule(const PeDataSource& source) : m_source(source) {}
 
-PeFile::~PeFile() {
+PeModule::~PeModule() {
     delete m_exports;
     delete m_imports;
     delete m_sections;
@@ -14,13 +14,13 @@ PeFile::~PeFile() {
     delete m_dos;
 }
 
-void PeFile::parse() {
+void PeModule::parse() {
     const auto& source = m_source;
     if (!source.isFileAligned()) {
         throw ParseError(ParseError::Code::UnsupportedLayout,
-                         QStringLiteral("PeFile::parse requires file-layout PE data"));
+                         QStringLiteral("PeModule::parse requires file-layout PE data"));
     }
-    PeFile file(source);
+    PeModule file(source);
     file.m_dos = new DosHeader;
     file.m_dos->parse(source);
     file.m_nt = new NtHeaders;
@@ -46,7 +46,7 @@ void PeFile::parse() {
     std::swap(m_exports, file.m_exports);
 }
 
-std::optional<quint64> PeFile::rvaToFileOffset(quint32 rva) const {
+std::optional<quint64> PeModule::rvaToFileOffset(quint32 rva) const {
     // Header and section file ranges are validated during parsing.
     if (rva < m_nt->optionalHeader().sizeOfHeaders()) {
         return rva;

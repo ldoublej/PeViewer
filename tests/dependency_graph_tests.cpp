@@ -37,12 +37,12 @@ void fileGraph() {
     writePe(dir, QStringLiteral("shared.dll"), {QStringLiteral("a.dll")});
     writeFile(dir.filePath(QStringLiteral("bad.dll")), QByteArray("invalid PE"));
     PeFileDataSource source(dir.filePath(QStringLiteral("app.exe")));
-    PeFile root(source);
+    PeModule root(source);
     root.parse();
-    PeFileStore files;
+    PeModuleStore files;
     DependencyGraph graph(root, files, FileLocatorOptions{});
     const auto* rootNode = &graph.root();
-    require(&rootNode->pe_file() == &root && rootNode->dependencies().empty(),
+    require(&rootNode->pe_module() == &root && rootNode->dependencies().empty(),
             "Root is not borrowed before build");
     graph.build();
     const auto& a = resolved(graph.root(), QStringLiteral("a.dll"));
@@ -72,7 +72,7 @@ void fileGraph() {
     writePe(dir, QStringLiteral("missing.dll"));
     writePe(dir, QStringLiteral("a.dll"), {QStringLiteral("missing.dll")});
     graph.build();
-    require(&graph.root() == rootNode && &graph.root().pe_file() == &root,
+    require(&graph.root() == rootNode && &graph.root().pe_module() == &root,
             "Rebuild replaced the root");
     const auto& missing = resolved(graph.root(), QStringLiteral("missing.dll"));
     const auto& rebuiltA = resolved(graph.root(), QStringLiteral("a.dll"));
@@ -150,7 +150,7 @@ void customSources() {
     unreadable->bytes = makePe();
     unreadable->failReads = true;
     CountingSource source(rootState);
-    PeFile root(source);
+    PeModule root(source);
     root.parse();
     const auto rootReads = rootState->reads;
     auto locator = std::make_unique<TestLocator>();
@@ -164,7 +164,7 @@ void customSources() {
         {QStringLiteral("wide_alias.dll"), {QStringLiteral("wide"), wide}},
         {QStringLiteral("read_error.dll"), {QStringLiteral("read_error"), unreadable}}};
     {
-        PeFileStore files;
+        PeModuleStore files;
         DependencyGraph graph(root, files, QStringLiteral("root"), std::move(locator));
         graph.build();
         const auto& childNode = resolved(graph.root(), QStringLiteral("child.dll"));
@@ -190,7 +190,7 @@ void customSources() {
                 "Architecture mismatch was not retained");
         const auto wideReads = wide->reads;
         CountingSource wideSource(wide);
-        PeFile wideFile(wideSource);
+        PeModule wideFile(wideSource);
         wideFile.parse();
         require(wide->reads == wideReads * 2, "Architecture failure was not cached by identity");
         for (const auto& name :
@@ -223,8 +223,8 @@ void configuredPathsAndValidation() {
     writePe(dir, QStringLiteral("extra/extra.dll"));
     writePe(dir, QStringLiteral("work/work.dll"));
     PeFileDataSource source(dir.filePath(QStringLiteral("app/app.exe")));
-    PeFile root(source);
-    PeFileStore files;
+    PeModule root(source);
+    PeModuleStore files;
     expectException<std::invalid_argument>([&] {
         DependencyGraph graph(root, files, QStringLiteral("root"), std::make_unique<TestLocator>());
     });
@@ -252,7 +252,7 @@ void longChain() {
     auto rootState = std::make_shared<SourceState>();
     rootState->bytes = makePe({QStringLiteral("0.dll")});
     CountingSource source(rootState);
-    PeFile root(source);
+    PeModule root(source);
     root.parse();
     auto locator = std::make_unique<TestLocator>();
     constexpr int Count = 512;
@@ -268,7 +268,7 @@ void longChain() {
     }
     locator->modules.insert(QStringLiteral("root.dll"), {QStringLiteral("root"), rootState});
     {
-        PeFileStore files;
+        PeModuleStore files;
         DependencyGraph graph(root, files, QStringLiteral("root"), std::move(locator));
         graph.build();
         require(graph.moduleCount() == Count + 1, "Long dependency chain was truncated");

@@ -2,7 +2,7 @@
 #include <document_manager.h>
 #include <editor.h>
 #include <pe_data_source.h>
-#include <pe_file.h>
+#include <pe_module.h>
 
 #include <QDir>
 #include <QFileInfo>
@@ -56,8 +56,8 @@ void opensSession() {
     Document document(path, FileLocatorOptions{});
     require(document.path() == QFileInfo(path).absoluteFilePath(),
             "Document did not record the absolute path");
-    require(document.peFile().isParsed(), "Document did not parse the root file");
-    require(&document.graph().root().pe_file() == &document.peFile(),
+    require(document.peModule().isParsed(), "Document did not parse the root file");
+    require(&document.graph().root().pe_module() == &document.peModule(),
             "Graph does not borrow the document root");
     require(document.graph().moduleCount() == 2, "Dependency graph was not built");
     require(document.files().size() == 1 && document.graph().files().size() == 1,
@@ -198,7 +198,7 @@ void managerSignalsAndOpenModes() {
                          require(manager->find(document->path()) == nullptr &&
                                      manager->current() != document,
                                  "Closed signal preceded removal");
-                         require(document->peFile().isParsed(),
+                         require(document->peModule().isParsed(),
                                  "Closed document is not readable during signal delivery");
                          events.push_back(QStringLiteral("closed:") +
                                           QFileInfo(document->path()).fileName());

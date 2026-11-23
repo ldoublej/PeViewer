@@ -5,16 +5,16 @@
 
 #include "dependency_graph.h"
 #include "editor.h"
-#include "pe_file.h"
+#include "pe_module.h"
 #include "pe_file_data_source.h"
 
 Document::Document(const QString& path, FileLocatorOptions options,
                    EditorFactory editorFactory)
     : m_path(QFileInfo(path).absoluteFilePath()),
       m_dataSource(std::make_unique<PeFileDataSource>(path)),
-      m_peFile(std::make_unique<PeFile>(*m_dataSource)) {
-    m_peFile->parse();
-    m_graph = std::make_unique<DependencyGraph>(*m_peFile, m_files, std::move(options));
+      m_peModule(std::make_unique<PeModule>(*m_dataSource)) {
+    m_peModule->parse();
+    m_graph = std::make_unique<DependencyGraph>(*m_peModule, m_files, std::move(options));
     m_graph->build();
     m_activeModule = &m_graph->root();
     if (editorFactory) {
@@ -25,7 +25,7 @@ Document::Document(const QString& path, FileLocatorOptions options,
 
 Document::~Document() = default;
 
-const PeFile& Document::peFile() const { return *m_peFile; }
+const PeModule& Document::peModule() const { return *m_peModule; }
 
 const DependencyGraph& Document::graph() const { return *m_graph; }
 

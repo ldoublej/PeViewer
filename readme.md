@@ -65,7 +65,7 @@ Windows 下在 Visual Studio x64 开发者终端中执行，使 clang-tidy 能�
 Windows SDK 头文件。将 clang-tidy 所在目录加入 PATH，或使用其完整路径，单独检查源文件：
 
 ```powershell
-clang-tidy src/parse/pe_file.cpp -p out/build/debug --extra-arg-before=--driver-mode=cl --extra-arg=/EHsc
+clang-tidy src/parse/pe_module.cpp -p out/build/debug --extra-arg-before=--driver-mode=cl --extra-arg=/EHsc
 ```
 
 VS Code 可在 `.vscode/settings.json` 中启用 C/C++ 扩展的 clang-tidy，使用

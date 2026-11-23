@@ -13,7 +13,7 @@
 #include "parse_error.h"
 
 class PeDataSource;
-class PeFile;
+class PeModule;
 
 class ExportEntry {
 public:
@@ -39,7 +39,7 @@ public:
     Exports() = default;
     // Missing exports clear this object; malformed input propagates an
     // exception.
-    void parse(const PeDataSource& source, const PeFile& file);
+    void parse(const PeDataSource& source, const PeModule& file);
     bool isPresent() const { return m_present; }
     const QString& dllName() const { return m_name; }
     quint32 ordinalBase() const { return m_header.Base; }
@@ -60,9 +60,9 @@ public:
     quint32 addressOfNameOrdinals() const { return m_header.AddressOfNameOrdinals; }
 
 private:
-    friend class PeFile;
+    friend class PeModule;
     Q_DISABLE_COPY_MOVE(Exports)
-    void parse(const PeDataSource& source, const PeFile& file, quint64& stringBytes);
+    void parse(const PeDataSource& source, const PeModule& file, quint64& stringBytes);
     IMAGE_EXPORT_DIRECTORY m_header{};
     QString m_name;
     std::vector<ExportEntry> m_entries;
