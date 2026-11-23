@@ -28,7 +28,9 @@ private:
     explicit ActiveModuleController(QObject* parent);
     ~ActiveModuleController() override;
 
+    void toggleSelector(bool visible);
     void showSelector();
+    void hideSelector();
     void removeDeadPanels();
 
     QAction* m_action = nullptr;

@@ -33,6 +33,7 @@
 
 #include "components/active_module_controller.h"
 #include "components/active_module_selector.h"
+#include "components/dependency_tree_model.h"
 #include "dependencies_test_support.h"
 #include "dependency_graph.h"
 #include "document.h"
@@ -74,7 +75,7 @@ void testActiveModuleSelector() {
     const ModuleNode* emittedModule = nullptr;
     QObject::connect(&selector, &ActiveModuleSelector::moduleSelected, &context,
                      [&](const ModuleNode* module) { emittedModule = module; });
-    selector.setContext(document.graph(), &root);
+    selector.setContext(document.graph(), dependency);
     selector.show();
     QApplication::processEvents();
     require(!selector.isModal(), "The active module selector is modal");
@@ -83,7 +84,11 @@ void testActiveModuleSelector() {
                 !buttons->button(QDialogButtonBox::Ok),
             "The active module selector still has a selection button");
     auto* tree = selector.findChild<QTreeView*>(QStringLiteral("dependencyTreeView"));
-    require(tree && tree->model(), "The active module selector has no dependency tree");
+    auto* model = tree ? qobject_cast<DependencyTreeModel*>(tree->model()) : nullptr;
+    require(tree && model, "The active module selector has no dependency tree");
+    require(
+        model->moduleFromIndex(tree->currentIndex()) == dependency && emittedModule == dependency,
+        "The current module was not selected by default");
 
     const QModelIndex rootIndex = tree->model()->index(0, 0);
     require(rootIndex.isValid(), "The dependency tree has no root row");
@@ -92,14 +97,11 @@ void testActiveModuleSelector() {
     }
     tree->expand(rootIndex);
     QApplication::processEvents();
-    const QModelIndex dependencyIndex = tree->model()->index(0, 0, rootIndex);
-    require(dependencyIndex.isValid(), "The dependency tree has no module row");
 
-    tree->setCurrentIndex(dependencyIndex);
+    tree->setCurrentIndex(rootIndex);
     QApplication::processEvents();
-    require(emittedModule == dependency && selector.selectedModule() == dependency &&
-                selector.isVisible(),
-            "Single-clicking a module did not switch the active module");
+    require(emittedModule == &root && selector.selectedModule() == &root && selector.isVisible(),
+            "Single-clicking the root module did not switch the active module");
 }
 
 void testHeadersFollowActiveModule() {
@@ -489,12 +491,34 @@ void testEditorViews() {
     const QList<SARibbonPanel*> modulePanels =
         window.findChildren<SARibbonPanel*>(QStringLiteral("activeModulePanel"));
     auto* modulePanel = modulePanels.isEmpty() ? nullptr : modulePanels.first();
+    auto* moduleAction = ActiveModuleController::instance()->action();
     require(modulePanels.size() == 3 && modulePanel &&
                 modulePanel->panelName() == QStringLiteral("Module") &&
                 ActiveModuleController::instance() == ActiveModuleController::instance() &&
-                ActiveModuleController::instance()->action()->text() ==
-                    QStringLiteral("Select Module..."),
+                moduleAction->text() == QStringLiteral("Select Module...") &&
+                moduleAction->isCheckable() && !moduleAction->isChecked(),
             "The shared active-module panel or action is missing");
+
+    const auto findSelector = [&window]() -> ActiveModuleSelector* {
+        if (auto* child = window.findChild<ActiveModuleSelector*>()) {
+            return child;
+        }
+        for (QWidget* widget : QApplication::topLevelWidgets()) {
+            if (auto* selector = qobject_cast<ActiveModuleSelector*>(widget)) {
+                return selector;
+            }
+        }
+        return nullptr;
+    };
+    moduleAction->trigger();
+    QApplication::processEvents();
+    auto* selector = findSelector();
+    require(moduleAction->isChecked() && selector && selector->isVisible(),
+            "The module action did not show the selector");
+    moduleAction->trigger();
+    QApplication::processEvents();
+    require(!moduleAction->isChecked() && selector && !selector->isVisible(),
+            "The module action did not hide the selector");
     auto* dosTable = window.findChild<QTableWidget*>(QStringLiteral("dosHeaderTable"));
     auto* fileTable = window.findChild<QTableWidget*>(QStringLiteral("fileHeaderTable"));
     auto* optionalTable = window.findChild<QTableWidget*>(QStringLiteral("optionalHeaderTable"));

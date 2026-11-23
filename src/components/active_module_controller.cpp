@@ -6,6 +6,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QCoreApplication>
+#include <QDialog>
 #include <QStyle>
 
 #include "active_module_selector.h"
@@ -23,7 +24,8 @@ ActiveModuleController::ActiveModuleController(QObject* parent) : QObject(parent
     m_action = new QAction(this);
     m_action->setObjectName(QStringLiteral("selectActiveModuleAction"));
     m_action->setIcon(QIcon(":/PeViewer/resources/icons/eye.svg"));
-    connect(m_action, &QAction::triggered, this, &ActiveModuleController::showSelector);
+    m_action->setCheckable(true);
+    connect(m_action, &QAction::triggered, this, &ActiveModuleController::toggleSelector);
     connect(DocumentManager::instance(), &DocumentManager::documentActivated, this,
             [this](Document* document) {
                 if (!m_selector || !m_selector->isVisible()) {
@@ -32,6 +34,7 @@ ActiveModuleController::ActiveModuleController(QObject* parent) : QObject(parent
                 if (!document) {
                     m_document = nullptr;
                     m_selector->hide();
+                    m_action->setChecked(false);
                     return;
                 }
                 m_document = document;
@@ -68,9 +71,18 @@ void ActiveModuleController::retranslateUi() {
     }
 }
 
+void ActiveModuleController::toggleSelector(bool visible) {
+    if (!visible) {
+        hideSelector();
+        return;
+    }
+    showSelector();
+}
+
 void ActiveModuleController::showSelector() {
     Document* document = DocumentManager::instance()->current();
     if (!document) {
+        m_action->setChecked(false);
         return;
     }
 
@@ -82,10 +94,13 @@ void ActiveModuleController::showSelector() {
                         m_document->setActiveModule(module);
                     }
                 });
+        connect(m_selector, &QDialog::finished, this, [this](int) { m_action->setChecked(false); });
+        connect(m_selector, &QObject::destroyed, this, [this] { m_action->setChecked(false); });
     }
     if (m_selector->isVisible() && m_document == document) {
         m_selector->raise();
         m_selector->activateWindow();
+        m_action->setChecked(true);
         return;
     }
 
@@ -101,6 +116,14 @@ void ActiveModuleController::showSelector() {
     m_selector->show();
     m_selector->raise();
     m_selector->activateWindow();
+    m_action->setChecked(true);
+}
+
+void ActiveModuleController::hideSelector() {
+    if (m_selector) {
+        m_selector->hide();
+    }
+    m_action->setChecked(false);
 }
 
 void ActiveModuleController::removeDeadPanels() {

@@ -23,6 +23,9 @@ public:
     // Null when the current row is an unresolved edge or there is no selection.
     const ModuleNode* currentModule() const;
 
+    // Expands the path to a resolved module, selects it and scrolls it into view.
+    bool selectModule(const ModuleNode* module);
+
 Q_SIGNALS:
     // Double-clicked on a resolved module row.
     void moduleActivated(const ModuleNode* module);

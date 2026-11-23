@@ -57,6 +57,7 @@ void ActiveModuleSelector::setContext(const DependencyGraph& graph, const Module
     const ModuleNode* currentModule = current ? current : &graph.root();
     updateCurrentModule(*currentModule);
     m_tree->setGraph(&graph);
+    m_tree->selectModule(currentModule);
 }
 
 void ActiveModuleSelector::updateCurrentModule(const ModuleNode& module) {

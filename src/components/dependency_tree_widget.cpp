@@ -5,12 +5,42 @@
 #include <QFrame>
 #include <QHeaderView>
 #include <QItemSelectionModel>
+#include <QModelIndexList>
+#include <QQueue>
 #include <QTreeView>
 #include <QVBoxLayout>
 
 #include "dependency_tree_delegate.h"
 #include "dependency_tree_model.h"
 #include "dependency_tree_view.h"
+
+namespace {
+QModelIndex findModuleIndexBreadthFirst(DependencyTreeModel& model, const ModuleNode* module) {
+    QQueue<QModelIndex> pending;
+    const int rootRows = model.rowCount(QModelIndex());
+    for (int row = 0; row < rootRows; ++row) {
+        pending.enqueue(model.index(row, DependencyTreeModel::ModuleColumn));
+    }
+
+    while (!pending.isEmpty()) {
+        const QModelIndex index = pending.dequeue();
+        if (!index.isValid()) {
+            continue;
+        }
+        if (model.moduleFromIndex(index) == module) {
+            return index;
+        }
+        if (model.canFetchMore(index)) {
+            model.fetchMore(index);
+        }
+        const int rows = model.rowCount(index);
+        for (int row = 0; row < rows; ++row) {
+            pending.enqueue(model.index(row, DependencyTreeModel::ModuleColumn, index));
+        }
+    }
+    return {};
+}
+}  // namespace
 
 DependencyTreeWidget::DependencyTreeWidget(QWidget* parent)
     : QWidget(parent),
@@ -101,6 +131,27 @@ void DependencyTreeWidget::clear() { m_model->clear(); }
 
 const ModuleNode* DependencyTreeWidget::currentModule() const {
     return m_model->moduleFromIndex(m_view->currentIndex());
+}
+
+bool DependencyTreeWidget::selectModule(const ModuleNode* module) {
+    if (!module) {
+        return false;
+    }
+    const QModelIndex target = findModuleIndexBreadthFirst(*m_model, module);
+    if (!target.isValid()) {
+        return false;
+    }
+
+    QModelIndexList path;
+    for (QModelIndex index = target; index.isValid(); index = index.parent()) {
+        path.prepend(index);
+    }
+    for (int index = 0; index + 1 < path.size(); ++index) {
+        m_view->expand(path.at(index));
+    }
+    m_view->setCurrentIndex(target);
+    m_view->scrollTo(target, QAbstractItemView::PositionAtCenter);
+    return true;
 }
 
 void DependencyTreeWidget::changeEvent(QEvent* event) {
