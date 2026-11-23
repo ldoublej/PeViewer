@@ -16,6 +16,7 @@ add_library(${PROJECT_NAME} STATIC
     detail/parse_utils.cpp
     detail/parse_utils.h
 )
+set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "core")
 
 target_link_libraries(${PROJECT_NAME}
     PUBLIC

@@ -22,6 +22,7 @@ add_library(${PROJECT_NAME} STATIC
     sections_widget.cpp
     sections_widget.h
 )
+set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "business")
 
 target_link_libraries(${PROJECT_NAME}
     PUBLIC

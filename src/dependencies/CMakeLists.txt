@@ -11,6 +11,7 @@ add_library(${PROJECT_NAME} STATIC
     dependency_graph.cpp
     dependency_graph.h
 )
+set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "core")
 
 target_link_libraries(${PROJECT_NAME} PUBLIC parse)
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

@@ -6,6 +6,7 @@ add_library(${PROJECT_NAME} STATIC
     document_manager.cpp
     document_manager.h
 )
+set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "business")
 
 target_link_libraries(${PROJECT_NAME}
     PUBLIC

@@ -7,6 +7,7 @@ add_library(${PROJECT_NAME} STATIC
     editor_view_registry.cpp
     editor_view_registry.h
 )
+set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "core")
 
 target_link_libraries(${PROJECT_NAME}
     PUBLIC
