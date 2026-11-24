@@ -5,8 +5,12 @@ add_library(${PROJECT_NAME} STATIC
     pe_editor.h
     dependency_tree_editor_view.cpp
     dependency_tree_editor_view.h
+    exports_editor_view.cpp
+    exports_editor_view.h
     headers_editor_view.cpp
     headers_editor_view.h
+    imports_editor_view.cpp
+    imports_editor_view.h
     relocations_editor_view.cpp
     relocations_editor_view.h
     sections_editor_view.cpp

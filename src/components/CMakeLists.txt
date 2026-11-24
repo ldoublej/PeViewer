@@ -13,7 +13,11 @@ add_library(${PROJECT_NAME} STATIC
     dependency_tree_view.h
     dependency_tree_widget.cpp
     dependency_tree_widget.h
+    exports_widget.cpp
+    exports_widget.h
     header_table_widget.cpp
+    imports_widget.cpp
+    imports_widget.h
     header_table_widget.h
     navigation_tree_widget.cpp
     navigation_tree_widget.h

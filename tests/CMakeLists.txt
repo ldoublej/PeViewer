@@ -40,6 +40,11 @@ target_link_libraries(PeHeadersWidgetTests PRIVATE components Qt::Widgets parse)
 add_test(NAME PeHeadersWidgetTests COMMAND PeHeadersWidgetTests)
 set_tests_properties(PeHeadersWidgetTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+add_executable(ImportsWidgetTests imports_widget_tests.cpp)
+target_link_libraries(ImportsWidgetTests PRIVATE components Qt::Widgets parse)
+add_test(NAME ImportsWidgetTests COMMAND ImportsWidgetTests)
+set_tests_properties(ImportsWidgetTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
 add_executable(SectionsWidgetTests sections_widget_tests.cpp)
 target_link_libraries(SectionsWidgetTests PRIVATE components Qt::Widgets parse)
 add_test(NAME SectionsWidgetTests COMMAND SectionsWidgetTests)

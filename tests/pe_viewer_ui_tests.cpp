@@ -117,7 +117,7 @@ void testHeadersFollowActiveModule() {
     auto document = std::make_unique<Document>(path, FileLocatorOptions{}, [](Document& value) {
         return std::make_unique<PeEditor>(value);
     });
-    require(document->editor() && document->editor()->views().size() == 4,
+    require(document->editor() && document->editor()->views().size() == 6,
             "The editor views were not attached");
     auto* headers = dynamic_cast<HeadersEditorView*>(document->editor()->views().front().get());
     require(headers != nullptr, "The first editor view is not the headers view");
@@ -474,28 +474,33 @@ void testEditorViews() {
     auto* sectionsPage = window.findChild<SARibbonCategory*>(QStringLiteral("editorView/sections"));
     auto* relocationsPage =
         window.findChild<SARibbonCategory*>(QStringLiteral("editorView/relocations"));
+    auto* importsPage = window.findChild<SARibbonCategory*>(QStringLiteral("editorView/imports"));
+    auto* exportsPage = window.findChild<SARibbonCategory*>(QStringLiteral("editorView/exports"));
     auto* dependencyPage =
         window.findChild<SARibbonCategory*>(QStringLiteral("editorView/dependency-tree"));
     require(document && document->editor() && headersPage && sectionsPage && relocationsPage &&
-                dependencyPage && document->editor()->views().size() == 4,
+                importsPage && exportsPage && dependencyPage &&
+                document->editor()->views().size() == 6,
             "Opening a document did not create all editor views");
-    require(ribbon->categoryPages().size() == 5, "View tabs were not added next to Home");
+    require(ribbon->categoryPages().size() == 7, "View tabs were not added next to Home");
     require(ribbon->categoryByIndex(ribbon->currentIndex()) == headersPage,
             "The headers view is not the first selected tab");
     require(headersPage->categoryName() == QStringLiteral("Headers") &&
                 sectionsPage->categoryName() == QStringLiteral("Sections") &&
                 relocationsPage->categoryName() == QStringLiteral("Relocations") &&
+                importsPage->categoryName() == QStringLiteral("Imports") &&
+                exportsPage->categoryName() == QStringLiteral("Exports") &&
                 dependencyPage->categoryName() == QStringLiteral("Dependency"),
             "View tab titles are not translated");
     require(stack->currentWidget() != homePage, "View page is not displayed");
-    require(stack->count() == 5, "View pages were not added to the stack");
+    require(stack->count() == 7, "View pages were not added to the stack");
     require(closeAction->isEnabled(), "Close action is disabled with an open document");
 
     const QList<SARibbonPanel*> modulePanels =
         window.findChildren<SARibbonPanel*>(QStringLiteral("activeModulePanel"));
     auto* modulePanel = modulePanels.isEmpty() ? nullptr : modulePanels.first();
     auto* moduleAction = ActiveModuleController::instance()->action();
-    require(modulePanels.size() == 4 && modulePanel &&
+    require(modulePanels.size() == 6 && modulePanel &&
                 modulePanel->panelName() == QStringLiteral("Module") &&
                 ActiveModuleController::instance() == ActiveModuleController::instance() &&
                 moduleAction->text() == QStringLiteral("Select Module...") &&
@@ -530,16 +535,26 @@ void testEditorViews() {
         window.findChild<QTableWidget*>(QStringLiteral("relocationBlocksTable"));
     auto* relocationEntriesTable =
         window.findChild<QTableWidget*>(QStringLiteral("relocationEntriesTable"));
+    auto* importModulesTable =
+        window.findChild<QTableWidget*>(QStringLiteral("importModulesTable"));
+    auto* importFunctionsTable =
+        window.findChild<QTableWidget*>(QStringLiteral("importFunctionsTable"));
+    auto* exportsTable = window.findChild<QTableWidget*>(QStringLiteral("exportsTable"));
+    auto* importsSearch = window.findChild<QLineEdit*>(QStringLiteral("importsSearch"));
+    auto* exportsSearch = window.findChild<QLineEdit*>(QStringLiteral("exportsSearch"));
     require(dosTable && fileTable && optionalTable && sectionsTable && relocationBlocksTable &&
-                relocationEntriesTable,
-            "PE header, section or relocation tables are missing");
+                relocationEntriesTable && importModulesTable && importFunctionsTable &&
+                exportsTable && importsSearch && exportsSearch,
+            "PE header, section, relocation, import or export tables are missing");
     require(sectionsTable->rowCount() == 1 &&
                 sectionsTable->item(0, 0)->text() == QStringLiteral(".idata") &&
                 sectionsTable->item(0, 1)->text() == QStringLiteral("0x00001000") &&
                 sectionsTable->item(0, 3)->text() == QStringLiteral("0x00000200"),
             "The sections table did not load the root module's sections");
-    require(relocationBlocksTable->rowCount() == 0 && relocationEntriesTable->rowCount() == 0,
-            "The relocation view did not start empty");
+    require(relocationBlocksTable->rowCount() == 0 && relocationEntriesTable->rowCount() == 0 &&
+                importModulesTable->rowCount() == 0 && importFunctionsTable->rowCount() == 0 &&
+                exportsTable->rowCount() == 0,
+            "The relocation, import or export view did not start empty");
     require(
         dosTable->rowCount() == 19 && fileTable->rowCount() == 7 && optionalTable->rowCount() == 30,
         "PE header tables have unexpected row counts");
@@ -568,6 +583,8 @@ void testEditorViews() {
     require(headersPage->categoryName() == QStringLiteral("头信息") &&
                 sectionsPage->categoryName() == QStringLiteral("段") &&
                 relocationsPage->categoryName() == QStringLiteral("重定位") &&
+                importsPage->categoryName() == QStringLiteral("导入") &&
+                exportsPage->categoryName() == QStringLiteral("导出") &&
                 dependencyPage->categoryName() == QStringLiteral("依赖"),
             "View tabs were not retranslated");
     auto* dosSection = window.findChild<QWidget*>(QStringLiteral("dosHeaderSection"));
@@ -578,6 +595,10 @@ void testEditorViews() {
             dosTable->horizontalHeaderItem(0)->text() == QStringLiteral("字段") &&
             sectionsTable->horizontalHeaderItem(0)->text() == QStringLiteral("名称") &&
             relocationBlocksTable->horizontalHeaderItem(0)->text() == QStringLiteral("页 RVA") &&
+            importModulesTable->horizontalHeaderItem(0)->text() == QStringLiteral("模块") &&
+            exportsTable->horizontalHeaderItem(0)->text() == QStringLiteral("名称") &&
+            importsSearch->placeholderText() == QStringLiteral("搜索导入...") &&
+            exportsSearch->placeholderText() == QStringLiteral("搜索导出...") &&
             modulePanel->panelName() == QStringLiteral("模块") &&
             ActiveModuleController::instance()->action()->text() == QStringLiteral("选择模块..."),
         "PE header, section tables or Ribbon panel were not retranslated");
@@ -586,6 +607,8 @@ void testEditorViews() {
     require(headersPage->categoryName() == QStringLiteral("Headers") &&
                 sectionsPage->categoryName() == QStringLiteral("Sections") &&
                 relocationsPage->categoryName() == QStringLiteral("Relocations") &&
+                importsPage->categoryName() == QStringLiteral("Imports") &&
+                exportsPage->categoryName() == QStringLiteral("Exports") &&
                 dependencyPage->categoryName() == QStringLiteral("Dependency"),
             "View tab titles were not restored");
     require(
@@ -593,6 +616,10 @@ void testEditorViews() {
             dosTable->horizontalHeaderItem(0)->text() == QStringLiteral("Field") &&
             sectionsTable->horizontalHeaderItem(0)->text() == QStringLiteral("Name") &&
             relocationBlocksTable->horizontalHeaderItem(0)->text() == QStringLiteral("Page RVA") &&
+            importModulesTable->horizontalHeaderItem(0)->text() == QStringLiteral("Module") &&
+            exportsTable->horizontalHeaderItem(0)->text() == QStringLiteral("Name") &&
+            importsSearch->placeholderText() == QStringLiteral("Search imports...") &&
+            exportsSearch->placeholderText() == QStringLiteral("Search exports...") &&
             modulePanel->panelName() == QStringLiteral("Module") &&
             ActiveModuleController::instance()->action()->text() ==
                 QStringLiteral("Select Module..."),

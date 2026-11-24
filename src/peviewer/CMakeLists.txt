@@ -28,8 +28,12 @@ set(TRANSLATION_SOURCES
     ../editors/pe_editor.h
     ../editors/dependency_tree_editor_view.cpp
     ../editors/dependency_tree_editor_view.h
+    ../editors/exports_editor_view.cpp
+    ../editors/exports_editor_view.h
     ../editors/headers_editor_view.cpp
     ../editors/headers_editor_view.h
+    ../editors/imports_editor_view.cpp
+    ../editors/imports_editor_view.h
     ../editors/relocations_editor_view.cpp
     ../editors/relocations_editor_view.h
     ../editors/sections_editor_view.cpp
@@ -46,8 +50,12 @@ set(TRANSLATION_SOURCES
     ../components/dependency_tree_view.h
     ../components/dependency_tree_widget.cpp
     ../components/dependency_tree_widget.h
+    ../components/exports_widget.cpp
+    ../components/exports_widget.h
     ../components/header_table_widget.cpp
     ../components/header_table_widget.h
+    ../components/imports_widget.cpp
+    ../components/imports_widget.h
     ../components/navigation_tree_widget.cpp
     ../components/navigation_tree_widget.h
     ../components/pe_headers_widget.cpp

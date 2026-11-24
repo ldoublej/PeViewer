@@ -118,6 +118,47 @@
     </message>
 </context>
 <context>
+    <name>ExportsEditorView</name>
+    <message>
+        <location filename="../../editors/exports_editor_view.cpp" line="+23"/>
+        <source>Exports</source>
+        <translation>导出</translation>
+    </message>
+</context>
+<context>
+    <name>ExportsWidget</name>
+    <message>
+        <location filename="../../components/exports_widget.cpp" line="+114"/>
+        <source>Exports</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Search exports...</source>
+        <translation>搜索导出...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ordinal</source>
+        <translation>序号</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>RVA</source>
+        <translation>RVA</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Forwarder</source>
+        <translation>转发</translation>
+    </message>
+</context>
+<context>
     <name>HeaderTableWidget</name>
     <message>
         <location filename="../../components/header_table_widget.cpp" line="+116"/>
@@ -141,6 +182,63 @@
         <location filename="../../editors/headers_editor_view.cpp" line="+23"/>
         <source>Headers</source>
         <translation>头信息</translation>
+    </message>
+</context>
+<context>
+    <name>ImportsEditorView</name>
+    <message>
+        <location filename="../../editors/imports_editor_view.cpp" line="+23"/>
+        <source>Imports</source>
+        <translation>导入</translation>
+    </message>
+</context>
+<context>
+    <name>ImportsWidget</name>
+    <message>
+        <location filename="../../components/imports_widget.cpp" line="+189"/>
+        <source>Modules</source>
+        <translation>模块</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Functions</source>
+        <translation>函数</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Search imports...</source>
+        <translation>搜索导入...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Module</source>
+        <translation>模块</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Entries</source>
+        <translation>条目</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Function</source>
+        <translation>函数</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hint</source>
+        <translation>提示</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ordinal</source>
+        <translation>序号</translation>
+    </message>
+    <message>
+        <location line="-4"/>
+        <location line="+5"/>
+        <source>IAT RVA</source>
+        <translation>IAT RVA</translation>
     </message>
 </context>
 <context>
@@ -740,7 +838,7 @@
 <context>
     <name>RelocationsWidget</name>
     <message>
-        <location filename="../../components/relocations_widget.cpp" line="+176"/>
+        <location filename="../../components/relocations_widget.cpp" line="+188"/>
         <source>Blocks</source>
         <translation>块</translation>
     </message>
