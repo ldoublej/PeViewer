@@ -7,6 +7,7 @@
 #include <QFontDatabase>
 #include <QHeaderView>
 #include <QLabel>
+#include <QPalette>
 #include <QScrollBar>
 #include <QSplitter>
 #include <QTableWidget>
@@ -67,6 +68,15 @@ QString relocationTypeName(quint16 type) {
     }
 }
 
+void keepSelectionVisibleWithoutFocus(QTableWidget* table) {
+    QPalette palette = table->palette();
+    palette.setColor(QPalette::Inactive, QPalette::Highlight,
+                     palette.color(QPalette::Active, QPalette::Highlight));
+    palette.setColor(QPalette::Inactive, QPalette::HighlightedText,
+                     palette.color(QPalette::Active, QPalette::HighlightedText));
+    table->setPalette(palette);
+}
+
 void configureTable(QTableWidget* table) {
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -120,6 +130,8 @@ RelocationsWidget::RelocationsWidget(QWidget* parent) : QWidget(parent) {
 
     configureTable(m_blocksTable);
     configureTable(m_entriesTable);
+    // Clicking the entries table must not visually clear the selected block.
+    keepSelectionVisibleWithoutFocus(m_blocksTable);
     m_blocksTable->horizontalHeader()->setSectionResizeMode(BlockEntriesColumn,
                                                             QHeaderView::Stretch);
     m_blocksTable->setColumnWidth(PageRvaColumn, 120);

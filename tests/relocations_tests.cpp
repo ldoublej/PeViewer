@@ -5,6 +5,7 @@
 
 #include <QApplication>
 #include <QDir>
+#include <QPalette>
 #include <QTableWidget>
 #include <QTemporaryDir>
 #include <cstddef>
@@ -83,6 +84,16 @@ void testRelocations(bool is64) {
     require(entries->item(0, 0)->text() == QStringLiteral("IMAGE_REL_BASED_HIGHLOW(3)") &&
                 entries->item(0, 2)->text() == QStringLiteral("0x00001010"),
             "Relocation entry row is incorrect");
+
+    blocks->selectRow(0);
+    entries->setFocus();
+    QApplication::processEvents();
+    require(blocks->currentRow() == 0 && !blocks->selectedItems().isEmpty(),
+            "The selected block was cleared when the entries table got focus");
+    require(blocks->palette().color(QPalette::Inactive, QPalette::Highlight) ==
+                blocks->palette().color(QPalette::Active, QPalette::Highlight),
+            "The selected block uses a different inactive highlight color");
+
     widget.clear();
     require(blocks->rowCount() == 0 && entries->rowCount() == 0,
             "Clearing the relocation widget kept its rows");
