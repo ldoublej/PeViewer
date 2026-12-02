@@ -149,7 +149,15 @@ QString FileModuleLocator::findModulePath(const QString& dllName, const QString&
     if (dllName.isEmpty() || dllName.contains(QChar(0))) {
         return {};
     }
-    auto name = normalizedPath(dllName);
+
+
+    QString fullDllName = dllName;
+    if (!dllName.contains(".") && !dllName.endsWith(".dll", Qt::CaseInsensitive))
+    {
+        fullDllName += ".dll";
+    }
+
+    auto name = normalizedPath(fullDllName);
     if (QDir::isAbsolutePath(name)) {
         return existingFile(name);
     }

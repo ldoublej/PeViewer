@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/PeViewer">
         <file>resources/icons/eye.svg</file>
+        <file>resources/icons/logo.png</file>
     </qresource>
 </RCC>

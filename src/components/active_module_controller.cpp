@@ -116,7 +116,8 @@ void ActiveModuleController::showSelector() {
     }*/
     m_document = document;
     m_selector->setContext(document->graph(), document->activeModule());
-    m_selector->move(m_lastSelectorPos);
+    if (!m_lastSelectorPos.isNull())
+        m_selector->move(m_lastSelectorPos);
     m_selector->show();
     m_selector->raise();
     m_selector->activateWindow();
