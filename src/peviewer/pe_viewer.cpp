@@ -1,6 +1,7 @@
 #include "pe_viewer.h"
 
 #include <QAbstractItemView>
+#include <QAction>
 #include <QActionGroup>
 #include <QComboBox>
 #include <QCompleter>
@@ -26,6 +27,7 @@
 #include <SARibbonQuickAccessBar.h>
 
 #include "dependency_graph.h"
+#include "dialogs/about_dialog.h"
 #include "document.h"
 #include "document_manager.h"
 #include "editor_host.h"
@@ -40,6 +42,8 @@ PeViewer::PeViewer(LanguageManager& languageManager, QWidget* parent)
     setupRibbon();
     m_editorHost = new EditorHost(ribbonBar(), ui.viewStack, ui.homePage, this);
     connect(ui.homeOpenButton, &QPushButton::clicked, ui.actionOpen, &QAction::trigger);
+    connect(ui.homeAboutButton, &QPushButton::clicked, this, &PeViewer::showAboutDialog);
+    connect(m_aboutAction, &QAction::triggered, this, &PeViewer::showAboutDialog);
 
     auto* languageActions = new QActionGroup(this);
     languageActions->setExclusive(true);
@@ -121,6 +125,14 @@ void PeViewer::setupRibbon() {
     m_languagePanel->setObjectName(QStringLiteral("ribbonLanguage"));
     m_languagePanel->addSmallAction(ui.actionEnglish);
     m_languagePanel->addSmallAction(ui.actionSimplifiedChinese);
+
+    m_aboutAction = new QAction(this);
+    m_aboutAction->setObjectName(QStringLiteral("actionAbout"));
+    m_aboutAction->setIcon(style()->standardIcon(QStyle::SP_MessageBoxInformation));
+    m_aboutAction->setText(tr("About"));
+    m_aboutPanel = m_homeCategory->addPanel(tr("Help"));
+    m_aboutPanel->setObjectName(QStringLiteral("ribbonHelp"));
+    m_aboutPanel->addLargeAction(m_aboutAction);
 }
 
 void PeViewer::setupFileMenu() {
@@ -220,6 +232,8 @@ void PeViewer::retranslateUi() {
     m_documentCombo->setAccessibleName(tr("Document"));
     m_documentCombo->lineEdit()->setPlaceholderText(tr("Search documents..."));
     m_languagePanel->setPanelName(tr("Language"));
+    m_aboutAction->setText(tr("About"));
+    m_aboutPanel->setPanelName(tr("Help"));
     if (m_editorHost) {
         m_editorHost->retranslateUi();
     }
@@ -275,4 +289,9 @@ void PeViewer::updateDocumentStatus() {
 void PeViewer::updateLanguageActions() {
     ui.actionEnglish->setChecked(m_languageManager.language() == QStringLiteral("en"));
     ui.actionSimplifiedChinese->setChecked(m_languageManager.language() == QStringLiteral("zh_CN"));
+}
+
+void PeViewer::showAboutDialog() {
+    AboutDialog dialog(this);
+    dialog.exec();
 }

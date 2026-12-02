@@ -20,6 +20,8 @@
 #include <QLineEdit>
 #include <QLocale>
 #include <QMenuBar>
+#include <QPixmap>
+#include <QPushButton>
 #include <QSettings>
 #include <QStackedWidget>
 #include <QStatusBar>
@@ -36,6 +38,7 @@
 #include "components/dependency_tree_model.h"
 #include "dependencies_test_support.h"
 #include "dependency_graph.h"
+#include "dialogs/about_dialog.h"
 #include "document.h"
 #include "document_manager.h"
 #include "editor_registration.h"
@@ -140,6 +143,25 @@ void testHeadersFollowActiveModule() {
             "The headers view did not follow the active module");
 }
 
+void testAboutDialog() {
+    AboutDialog dialog;
+    auto* logo = dialog.findChild<QLabel*>(QStringLiteral("aboutLogo"));
+    auto* title = dialog.findChild<QLabel*>(QStringLiteral("aboutTitle"));
+    auto* version = dialog.findChild<QLabel*>(QStringLiteral("aboutVersion"));
+    auto* buildTime = dialog.findChild<QLabel*>(QStringLiteral("aboutBuildTime"));
+    auto* github = dialog.findChild<QLabel*>(QStringLiteral("aboutGithub"));
+    require(logo && logo->pixmap() && !logo->pixmap()->isNull(),
+            "The About dialog logo is missing");
+    require(title && title->text() == QStringLiteral("PeViewer"),
+            "The About dialog title is missing");
+    require(version && version->text().contains(QStringLiteral("1.0.0")),
+            "The About dialog version is missing");
+    require(buildTime && buildTime->text().contains(QStringLiteral("Build time:")),
+            "The About dialog build time is missing");
+    require(github && github->text().contains(QStringLiteral("github.com/ldoublej/PeViewer")),
+            "The About dialog GitHub address is missing");
+}
+
 void testLanguageSwitching() {
     QSettings().setValue(QStringLiteral("ui/language"), QStringLiteral("en"));
     {
@@ -156,10 +178,20 @@ void testLanguageSwitching() {
         auto* documentCombo = window.findChild<QComboBox*>(QStringLiteral("documentCombo"));
         auto* english = window.findChild<QAction*>(QStringLiteral("actionEnglish"));
         auto* chinese = window.findChild<QAction*>(QStringLiteral("actionSimplifiedChinese"));
+        auto* aboutButton = window.findChild<QPushButton*>(QStringLiteral("homeAboutButton"));
+        auto* aboutAction = window.findChild<QAction*>(QStringLiteral("actionAbout"));
+        auto* helpPanel = window.findChild<SARibbonPanel*>(QStringLiteral("ribbonHelp"));
         require(languagePanel && applicationButton && fileMenu && openAction && closeAction &&
-                    home && documentCombo && english && chinese &&
-                    window.menuWidget() == window.ribbonBar(),
+                    home && documentCombo && english && chinese && aboutButton && aboutAction &&
+                    helpPanel && window.menuWidget() == window.ribbonBar(),
                 "Ribbon is incomplete or not installed as the menu widget");
+        require(aboutButton->text() == QStringLiteral("About...") &&
+                    aboutAction->text() == QStringLiteral("About") &&
+                    helpPanel->panelName() == QStringLiteral("Help") &&
+                    helpPanel->actionToRibbonToolButton(aboutAction) &&
+                    SARibbonPanel::getActionRowProportionProperty(aboutAction) ==
+                        SARibbonPanelItem::Large,
+                "English About button or Ribbon action is incorrect");
         require(applicationButton->menu() == fileMenu && fileMenu->actions().contains(openAction) &&
                     fileMenu->actions().contains(closeAction) &&
                     !window.findChild<SARibbonPanel*>(QStringLiteral("ribbonFile")),
@@ -197,15 +229,21 @@ void testLanguageSwitching() {
                     languagePanel->panelName() == QStringLiteral("语言"),
                 "Ribbon labels were not retranslated");
         require(documentCombo->accessibleName() == QStringLiteral("文档") &&
-                    documentCombo->lineEdit()->placeholderText() == QStringLiteral("搜索文档..."),
-                "Document selector was not retranslated");
+                    documentCombo->lineEdit()->placeholderText() == QStringLiteral("搜索文档...") &&
+                    aboutButton->text() == QStringLiteral("关于...") &&
+                    aboutAction->text() == QStringLiteral("关于") &&
+                    helpPanel->panelName() == QStringLiteral("帮助"),
+                "Document selector or About button was not retranslated");
         require(window.statusBar()->currentMessage() == QStringLiteral("就绪"),
                 "C++ text was not retranslated");
         require(chinese->isChecked() && !english->isChecked(), "Chinese selection is incorrect");
 
         english->trigger();
         QApplication::processEvents();
-        require(languagePanel->panelName() == QStringLiteral("Language"),
+        require(languagePanel->panelName() == QStringLiteral("Language") &&
+                    aboutButton->text() == QStringLiteral("About...") &&
+                    aboutAction->text() == QStringLiteral("About") &&
+                    helpPanel->panelName() == QStringLiteral("Help"),
                 "Switching back to English failed");
         require(window.statusBar()->currentMessage() == QStringLiteral("Ready"),
                 "English status was not restored");
@@ -649,6 +687,7 @@ int main(int argc, char* argv[]) {
     registerPeEditorViews();
 
     try {
+        testAboutDialog();
         testActiveModuleSelector();
         testHeadersFollowActiveModule();
         testLanguageSwitching();

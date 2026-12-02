@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project("peviewer")
+project("peviewer" VERSION 1.0.0)
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 

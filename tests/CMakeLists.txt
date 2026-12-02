@@ -61,6 +61,9 @@ add_executable(PeViewerUiTests
     ../src/peviewer/editor_host.h
     ../src/peviewer/editor_registration.cpp
     ../src/peviewer/editor_registration.h
+    ../src/peviewer/dialogs/about_dialog.cpp
+    ../src/peviewer/dialogs/about_dialog.h
+    ../src/peviewer/pe_viewer.qrc
     "${PROJECT_BINARY_DIR}/src/peviewer/translations.qrc"
 )
 set_target_properties(PeViewerUiTests PROPERTIES AUTORCC ON)

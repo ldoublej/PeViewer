@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(peviewer LANGUAGES CXX)
+project(peviewer VERSION 1.0.0 LANGUAGES CXX)
 
 
 set(PROJECT_SOURCES
@@ -14,6 +14,8 @@ set(PROJECT_SOURCES
     editor_host.cpp
     editor_registration.h
     editor_registration.cpp
+    dialogs/about_dialog.h
+    dialogs/about_dialog.cpp
 )
 
 # Sources outside the executable target that contain translatable strings.
@@ -105,6 +107,7 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
 add_dependencies(${PROJECT_NAME} peviewer_translations)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_definitions(${PROJECT_NAME} PRIVATE PEVIEWER_VERSION="${PROJECT_VERSION}")
 
 target_link_libraries(${PROJECT_NAME}
     PRIVATE

@@ -143,6 +143,19 @@
            </widget>
           </item>
           <item>
+           <widget class="QPushButton" name="homeAboutButton">
+            <property name="minimumSize">
+             <size>
+              <width>100</width>
+              <height>32</height>
+             </size>
+            </property>
+            <property name="text">
+             <string>About...</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <spacer name="homeButtonRightSpacer">
             <property name="orientation">
              <enum>Qt::Horizontal</enum>

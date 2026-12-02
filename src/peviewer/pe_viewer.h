@@ -7,6 +7,7 @@
 class Document;
 class EditorHost;
 class LanguageManager;
+class QAction;
 class QComboBox;
 class SARibbonApplicationButton;
 class SARibbonCategory;
@@ -38,6 +39,7 @@ private:
     void updateDocumentSelection();
     void updateCurrentDocument(Document* document);
     void updateDocumentStatus();
+    void showAboutDialog();
     void retranslateUi();
 
     LanguageManager& m_languageManager;
@@ -47,5 +49,7 @@ private:
     SARibbonMenu* m_fileMenu = nullptr;
     SARibbonCategory* m_homeCategory = nullptr;
     SARibbonPanel* m_languagePanel = nullptr;
+    SARibbonPanel* m_aboutPanel = nullptr;
+    QAction* m_aboutAction = nullptr;
     Ui::PeViewerClass ui;
 };

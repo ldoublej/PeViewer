@@ -2,6 +2,34 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="zh_CN" sourcelanguage="en">
 <context>
+    <name>AboutDialog</name>
+    <message>
+        <location filename="../dialogs/about_dialog.cpp" line="+21"/>
+        <source>About PeViewer</source>
+        <translation>关于 PeViewer</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Version: %1</source>
+        <translation>版本：%1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Build time: %1</source>
+        <translation>编译时间：%1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>GitHub: %1</source>
+        <translation>GitHub：%1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Close</source>
+        <translation>关闭</translation>
+    </message>
+</context>
+<context>
     <name>ActiveModuleController</name>
     <message>
         <location filename="../../components/active_module_controller.cpp" line="+62"/>
@@ -195,7 +223,7 @@
 <context>
     <name>ImportsWidget</name>
     <message>
-        <location filename="../../components/imports_widget.cpp" line="+189"/>
+        <location filename="../../components/imports_widget.cpp" line="+207"/>
         <source>Modules</source>
         <translation>模块</translation>
     </message>
@@ -740,27 +768,27 @@
 <context>
     <name>PeViewer</name>
     <message>
-        <location filename="../pe_viewer.cpp" line="+86"/>
-        <location line="+130"/>
+        <location filename="../pe_viewer.cpp" line="+91"/>
+        <location line="+136"/>
         <source>Home</source>
         <translation>主页</translation>
     </message>
     <message>
-        <location line="-79"/>
+        <location line="-77"/>
         <location line="+5"/>
-        <location line="+75"/>
+        <location line="+73"/>
         <location line="+1"/>
         <source>File</source>
         <translation>文件</translation>
     </message>
     <message>
-        <location line="-98"/>
-        <location line="+102"/>
+        <location line="-104"/>
+        <location line="+108"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+51"/>
         <source>Ready</source>
         <translation>就绪</translation>
     </message>
@@ -770,7 +798,19 @@
         <translation>打开 PE 文件</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="-40"/>
+        <location line="+101"/>
+        <source>About</source>
+        <translation>关于</translation>
+    </message>
+    <message>
+        <location line="-100"/>
+        <location line="+101"/>
+        <source>Help</source>
+        <translation>帮助</translation>
+    </message>
+    <message>
+        <location line="-52"/>
         <source>Open Failed</source>
         <translation>打开失败</translation>
     </message>
@@ -782,13 +822,13 @@
 %2</translation>
     </message>
     <message>
-        <location line="+50"/>
+        <location line="+47"/>
         <source>Document</source>
         <translation>文档</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+33"/>
+        <location line="+35"/>
         <source>Search documents...</source>
         <translation>搜索文档...</translation>
     </message>
@@ -815,6 +855,11 @@
         <location line="+31"/>
         <source>Open File...</source>
         <translation>打开文件...</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>About...</source>
+        <translation>关于...</translation>
     </message>
     <message>
         <location line="+57"/>
