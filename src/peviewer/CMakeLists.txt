@@ -99,6 +99,18 @@ add_custom_target(peviewer_lupdate
 add_executable(${PROJECT_NAME} ${PROJECT_SOURCES}
     "${CMAKE_CURRENT_BINARY_DIR}/translations.qrc"
 )
+
+if(WIN32)
+    # Embed the logo as the executable icon. Forward slashes are required
+    # because the resource compiler treats backslash sequences as escapes.
+    string(REPLACE "\\" "/" PEVIEWER_ICON_PATH
+        "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/logo.ico")
+    configure_file(resources/peviewer.rc.in
+        "${CMAKE_CURRENT_BINARY_DIR}/peviewer.rc" @ONLY)
+    target_sources(${PROJECT_NAME}
+        PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/peviewer.rc")
+endif()
+
 set_target_properties(${PROJECT_NAME} PROPERTIES
     WIN32_EXECUTABLE TRUE
     AUTORCC ON

@@ -3,6 +3,7 @@
 #include <QDialogButtonBox>
 #include <QFont>
 #include <QHBoxLayout>
+#include <QIcon>
 #include <QLabel>
 #include <QPixmap>
 #include <QPushButton>
@@ -25,7 +26,8 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent) {
     auto* logo = new QLabel(this);
     logo->setObjectName(QStringLiteral("aboutLogo"));
     logo->setAlignment(Qt::AlignTop | Qt::AlignHCenter);
-    const QPixmap pixmap(QStringLiteral(":/PeViewer/resources/icons/logo.png"));
+    const QIcon icon(QStringLiteral(":/PeViewer/resources/icons/logo.ico"));
+    const QPixmap pixmap = icon.pixmap(256, 256);
     if (pixmap.isNull()) {
         logo->setText(QStringLiteral("PeViewer"));
     } else {
