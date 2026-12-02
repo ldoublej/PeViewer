@@ -154,7 +154,7 @@ void testAboutDialog() {
             "The About dialog logo is missing");
     require(title && title->text() == QStringLiteral("PeViewer"),
             "The About dialog title is missing");
-    require(version && version->text().contains(QStringLiteral("1.0.0")),
+    require(version && version->text().contains(QStringLiteral(PEVIEWER_VERSION)),
             "The About dialog version is missing");
     require(buildTime && buildTime->text().contains(QStringLiteral("Build time:")),
             "The About dialog build time is missing");

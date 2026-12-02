@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
-project(peviewer VERSION 1.0.0 LANGUAGES CXX)
 
-
+# The version comes from the top-level project() declaration so it is defined
+# in exactly one place.
 set(PROJECT_SOURCES
     main.cpp
     pe_viewer.ui
@@ -105,6 +105,13 @@ if(WIN32)
     # because the resource compiler treats backslash sequences as escapes.
     string(REPLACE "\\" "/" PEVIEWER_ICON_PATH
         "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/logo.ico")
+    # VERSIONINFO needs four numeric components; PROJECT_VERSION may have three.
+    set(PEVIEWER_VERSION_TWEAK "${PROJECT_VERSION_TWEAK}")
+    if(NOT PEVIEWER_VERSION_TWEAK)
+        set(PEVIEWER_VERSION_TWEAK 0)
+    endif()
+    set(PEVIEWER_WINDOWS_FILE_VERSION
+        "${PROJECT_VERSION_MAJOR},${PROJECT_VERSION_MINOR},${PROJECT_VERSION_PATCH},${PEVIEWER_VERSION_TWEAK}")
     configure_file(resources/peviewer.rc.in
         "${CMAKE_CURRENT_BINARY_DIR}/peviewer.rc" @ONLY)
     target_sources(${PROJECT_NAME}
