@@ -3,8 +3,20 @@ name: CMake on a single platform
 on:
   push:
     branches: [ "dev" ]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "3rdpty/**"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
   pull_request:
     branches: [ "dev" ]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "3rdpty/**"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
 
 env:
   WORKFLOW_PRESET: release
