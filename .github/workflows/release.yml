@@ -1,0 +1,64 @@
+name: Release on tag
+
+on:
+  push:
+    tags: [ "v*" ]
+
+env:
+  WORKFLOW_PRESET: release
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout with submodules
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+        fetch-depth: 0
+
+    - name: Setup MSVC
+      uses: ilammy/msvc-dev-cmd@v1
+      with:
+        arch: x64
+
+    - name: Install Qt 5.15.2 (MSVC)
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: '5.15.2'
+        arch: 'win64_msvc2019_64'
+        cache: true
+
+    - name: Execute CMake Workflow
+      run: cmake --workflow --preset ${{ env.WORKFLOW_PRESET }}
+
+    - name: Read project version
+      id: version
+      shell: pwsh
+      run: |
+        $content = Get-Content CMakeLists.txt -Raw
+        if ($content -match 'project\("?peviewer"?\s+VERSION\s+([0-9]+\.[0-9]+\.[0-9]+)') {
+          "version=$($matches[1])" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+        } else {
+          throw "Unable to read project version from CMakeLists.txt"
+        }
+
+    - name: Upload package artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: PeViewer-${{ steps.version.outputs.version }}
+        path: out/build/release/package/*.zip
+        if-no-files-found: error
+
+    - name: Publish GitHub Release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: ${{ github.ref_name }}
+        name: PeViewer ${{ github.ref_name }}
+        files: out/build/release/package/*.zip
+        generate_release_notes: true
+        draft: false
+        prerelease: false
