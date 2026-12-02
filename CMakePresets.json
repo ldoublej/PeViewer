@@ -1,11 +1,17 @@
 {
-  "version": 3,
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
   "configurePresets": [
     {
       "name": "Debug-x64",
       "displayName": "Debug (x64)",
       "binaryDir": "${sourceDir}/out/build/debug",
       "cacheVariables": {
+        "BUILD_TESTING": "OFF",
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_INSTALL_PREFIX": "${sourceDir}/out/install/debug"
       },
@@ -18,6 +24,7 @@
       "displayName": "Release (x64)",
       "binaryDir": "${sourceDir}/out/build/release",
       "cacheVariables": {
+        "BUILD_TESTING": "ON",
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_INSTALL_PREFIX": "${sourceDir}/out/install/release"
       },
@@ -35,7 +42,7 @@
       "name": "5.15.2_msvc2019_64",
       "inherits": "Qt",
       "environment": {
-        "QTDIR": "D:/Tools/Qt/5.15.2/msvc2019_64"
+        "QTDIR": "F:/Program/Qt5/5.15.2/msvc2019_64"
       },
       "architecture": {
         "strategy": "external",
@@ -52,6 +59,85 @@
       "cacheVariables": {
         "CMAKE_PREFIX_PATH": "$env{QTDIR}"
       }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "Release-x64",
+      "displayName": "Build Release (x64)",
+      "configurePreset": "Release-x64",
+      "configuration": "Release"
+    },
+    {
+      "name": "Release-x64-install",
+      "displayName": "Install Release (x64)",
+      "configurePreset": "Release-x64",
+      "configuration": "Release",
+      "targets": [
+        "install"
+      ]
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "Release-x64",
+      "displayName": "Test Release (x64)",
+      "configurePreset": "Release-x64",
+      "configuration": "Release",
+      "environment": {
+        "QTDIR": "F:/Program/Qt5/5.15.2/msvc2019_64",
+        "PATH": "F:/Program/Qt5/5.15.2/msvc2019_64/bin;$penv{PATH}",
+        "QT_QPA_PLATFORM": "offscreen",
+        "TEMP": "${sourceDir}/out/tmp",
+        "TMP": "${sourceDir}/out/tmp"
+      },
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    }
+  ],
+  "packagePresets": [
+    {
+      "name": "Release-x64",
+      "displayName": "Package Release (x64)",
+      "configurePreset": "Release-x64",
+      "configurations": [
+        "Release"
+      ],
+      "generators": [
+        "ZIP"
+      ]
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "release",
+      "displayName": "Configure, build, test, install and package (Release x64)",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "Release-x64"
+        },
+        {
+          "type": "build",
+          "name": "Release-x64"
+        },
+        {
+          "type": "test",
+          "name": "Release-x64"
+        },
+        {
+          "type": "build",
+          "name": "Release-x64-install"
+        },
+        {
+          "type": "package",
+          "name": "Release-x64"
+        }
+      ]
     }
   ]
 }

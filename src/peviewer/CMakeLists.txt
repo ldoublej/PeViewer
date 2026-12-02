@@ -125,7 +125,7 @@ target_link_libraries(${PROJECT_NAME}
         Qt::Widgets
 )
 
-install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION bin)
+install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION .)
 
 if(WIN32)
     # Use the deployment tool from the same Qt installation as the application.
@@ -145,7 +145,7 @@ if(WIN32)
         execute_process(
             COMMAND \"${WINDEPLOYQT_EXECUTABLE}\"
                 $<IF:$<CONFIG:Debug>,--debug,--release>
-                --dir \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/bin\"
+                --dir \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}\"
                 \"$<TARGET_FILE:${PROJECT_NAME}>\"
             RESULT_VARIABLE deploy_result
         )

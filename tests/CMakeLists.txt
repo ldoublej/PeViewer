@@ -1,3 +1,8 @@
+# Keep test temporary files inside the build tree. Some restricted/sandboxed
+# environments run test binaries at a low integrity level, where the system
+# temp directory is not writable.
+file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/out/tmp")
+
 add_executable(PeDataSourceTests pe_data_source_tests.cpp)
 target_link_libraries(PeDataSourceTests PRIVATE datasource)
 
