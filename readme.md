@@ -1,36 +1,79 @@
 # PeViewer
 
-构建需要 CMake 3.19+。SARibbon v2.9.6 和 QWindowKit 从源码编译为静态库，
-启用 `SARIBBON_USE_FRAMELESS_LIB`，关闭第三方库的测试与示例。
-首次克隆后先初始化递归子模块（包括 QWindowKit 的依赖）：
+PeViewer 是一个基于 Qt Widgets 的 Windows PE 文件查看器，用于以只读方式分析
+PE32 / PE32+ 可执行文件（EXE、DLL）。界面使用 SARibbon + QWindowKit，
+支持多文档、Ribbon 页签和中英文即时切换。
+
+## 功能
+
+- 解析 DOS 头、NT 头（COFF 文件头、可选头）、数据目录和节表。
+- 展示导入表（按名称或序号导入，保留 INT / IAT 信息）和导出表
+  （普通函数、转发项、别名、仅按序号导出）。
+- 展示基址重定位等目录信息。
+- 递归构建 DLL 依赖树：支持 API Set、KnownDLLs、系统目录、工作目录和 PATH
+  搜索，区分 32/64 位，展示共享依赖、循环依赖以及解析失败原因。
+- 多文档查看：每个文档对应独立的 Editor 和 Ribbon 页签，标题栏下拉框可切换、
+  搜索已打开文档。
+- 中文 / English 界面，切换后立即生效并自动保存语言选择。
+- 只读解析，不加载、不执行被分析的程序或 DLL。
+
+当前实现只支持小端平台，整数和 UTF-16 代码单元按本机布局直接读取。
+解析器仅处理文件布局的 PE 镜像，不模拟 Windows 加载器的全部接纳规则。
+
+## 快速开始
+
+环境要求：Windows x64、CMake 3.25+、Ninja、支持 C++17 的 MSVC
+（Visual Studio 2019/2022）、Qt 5.15.2 MSVC 2019 64-bit（含 Widgets、Svg、
+LinguistTools 和 QWindowKit 需要的 Qt 私有头文件）。
 
 ```powershell
+# 1. 获取源码及递归子模块（SARibbon 会再拉取 QWindowKit）
+git clone --recursive https://github.com/ldoublej/PeViewer.git
+cd PeViewer
+
+# 已克隆但未初始化子模块时
 git submodule update --init --recursive
+
+# 2. 指定 Qt 安装路径（CMakePresets 通过 QTDIR 查找 Qt）
+$env:QTDIR = "C:\Qt\5.15.2\msvc2019_64"
+
+# 3. 配置并构建（Debug）
+cmake --preset Debug-x64
+cmake --build out/build/debug
+
+# 4. 运行
+.\out\build\debug\src\peviewer\peviewer.exe
 ```
 
-Qt 安装需要包含 Widgets、Svg、LinguistTools，以及 QWindowKit 使用的 Qt 私有头文件。
+Release 构建、测试、安装、打包以及完整的环境配置和常见问题，见
+[docs/build.md](docs/build.md)。
 
-仅支持小端平台，整数和 UTF-16 代码单元直接按本机布局读取。
+## 项目结构
 
-主窗口使用 SARibbon，左上角的“文件 / File”菜单包含打开和关闭文档（Ctrl+O / Ctrl+W）。
-「主页」是起始页：没有文档时显示欢迎页与“打开文件…”按钮，有文档时点主页也会回到该页。
-标题栏的下拉框列出所有已打开的文档，输入文件名或路径可检索（忽略大小写），
-选中结果后切换文档。按 Esc 或离开输入框可取消检索，恢复显示当前文档。
-在语言分组中切换简体中文和英文后立即生效，
-并自动保存选择；首次启动时，中文系统使用简体中文，其他系统使用英文。
+| 目录 | 说明 |
+| --- | --- |
+| `src/peviewer` | 应用入口、主窗口、Ribbon 界面、语言管理 |
+| `src/document` | 文档与文档管理器 |
+| `src/editorsupport` | `Document` / `Editor` / `EditorView` 框架与注册表 |
+| `src/editors` | 各 Ribbon 页签对应的编辑器视图 |
+| `src/components` | 可复用界面控件（头信息、节、导入、导出、重定位、依赖树等） |
+| `src/parse` | PE32 / PE32+ 只读解析（头、节、导入、导出） |
+| `src/datasource` | 文件及自定义数据源抽象 |
+| `src/dependencies` | 文件依赖图、DLL 定位器、API Set、模块存储 |
+| `src/pestructs` | PE 结构定义 |
+| `tests` | 解析、依赖、文档、编辑器框架和界面测试 |
+| `3rdpty` | 第三方库（SARibbon，及其 QWindowKit 子模块） |
+| `docs` | 构建说明与架构设计文档 |
 
-打开文档后，会出现该文档 Editor 的 Ribbon 页签，**一个页签对应一个 `EditorView`**，
-每个视图同时提供自己的页签面板和中央页面（当前包含头信息和依赖树）。页签由
-`src/editorsupport` 框架按 `EditorViewRegistry` 创建，视图实现位于 `src/editors/`，
-可复用控件位于 `src/components/`；程序在 `main()` 中通过 `registerPeEditorViews()`
-完成注册。完整设计见
+编辑器与页签的设计细节见
 [docs/editor-architecture.md](docs/editor-architecture.md)。
 
-翻译文件位于 `src/peviewer/translations/`。构建时，Qt Linguist 的 `lrelease`
-会将 `.ts` 编译为 `.qm` 并嵌入程序，开发运行和安装后均无需额外复制应用翻译文件。
-Qt 安装需要包含 LinguistTools。
+## 翻译
 
-新增或修改界面文本后，先更新翻译条目：
+翻译文件位于 `src/peviewer/translations/`。构建时 Qt Linguist 的 `lrelease`
+会把 `.ts` 编译为 `.qm` 并嵌入程序，开发运行和安装后都不需要额外复制翻译文件。
+
+修改界面文本后，先更新翻译条目：
 
 ```powershell
 cmake --build out/build/debug --target peviewer_lupdate
@@ -42,35 +85,30 @@ cmake --build out/build/debug --target peviewer_lupdate
 cmake --build out/build/debug
 ```
 
-`.ui` 中的界面文本默认可翻译；C++ 中的界面文本使用 `tr("Text")`。
-需要随语言切换刷新的 C++ 文本放在 `PeViewer::retranslateUi()` 中。
-新增语言时，在 `src/peviewer/CMakeLists.txt` 的 `TS_FILES`、`LanguageManager`
-及语言分组中注册对应语言。
+`.ui` 中的文本默认可翻译；C++ 中的界面文本使用 `tr("Text")`，需要随语言切换
+刷新的文本放在 `PeViewer::retranslateUi()` 中。新增语言时，在
+`src/peviewer/CMakeLists.txt` 的 `TS_FILES`、`LanguageManager` 及语言分组中注册。
 
 ## clang-tidy
 
 根目录 `.clang-tidy` 配置了静态分析、常见错误、性能及部分 C++17 检查。
-检查不自动修改代码，已有诊断暂不作为错误。Qt SDK、构建输出和 `src/pestructs`
-中的系统结构定义不输出头文件诊断。
+clang-tidy 不接入 CMake 构建流程，通过 VS Code 或命令行单独运行。
+CMake 导出的 `compile_commands.json` 提供头文件路径、宏定义和编译参数。
 
-clang-tidy 通过 VS Code 或命令行单独运行，不接入 CMake 构建流程。
-CMake 导出 `compile_commands.json`，供工具获取头文件路径、宏定义和编译参数。
-先配置并构建一次，生成编译参数及 Qt 自动生成的头文件：
+先配置并构建一次：
 
 ```powershell
 cmake --preset Debug-x64
 cmake --build out/build/debug
 ```
 
-Windows 下在 Visual Studio x64 开发者终端中执行，使 clang-tidy 能找到 MSVC 和
-Windows SDK 头文件。将 clang-tidy 所在目录加入 PATH，或使用其完整路径，单独检查源文件：
+在 Visual Studio x64 开发者终端中执行，并确保 clang-tidy 在 PATH 中：
 
 ```powershell
 clang-tidy src/parse/pe_module.cpp -p out/build/debug --extra-arg-before=--driver-mode=cl --extra-arg=/EHsc
 ```
 
-VS Code 可在 `.vscode/settings.json` 中启用 C/C++ 扩展的 clang-tidy，使用
-CMake Tools 提供编译参数：
+VS Code 可启用 C/C++ 扩展的 clang-tidy，并使用 CMake Tools 提供编译参数：
 
 ```json
 {
@@ -80,6 +118,13 @@ CMake Tools 提供编译参数：
 ```
 
 执行 `C/C++: Run Code Analysis on All Files` 可检查所有项目源文件。
-`.vscode` 目录按仓库现有规则忽略，不随代码提交。
-
 规则选项参考 [clang-tidy 官方文档](https://clang.llvm.org/extra/clang-tidy/)。
+
+## 文档
+
+- [构建与打包](docs/build.md)
+- [编辑器架构设计](docs/editor-architecture.md)
+
+## 许可证
+
+本项目使用 [MIT License](license)。
