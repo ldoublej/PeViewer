@@ -3,6 +3,44 @@
 # temp directory is not writable.
 file(MAKE_DIRECTORY "${CMAKE_SOURCE_DIR}/out/tmp")
 
+# Deploy the Qt runtime next to the test executables so ctest does not depend
+# on the Qt installation being present in PATH.
+if(WIN32)
+    get_target_property(QMAKE_EXECUTABLE Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
+    get_filename_component(QT_BIN_DIR "${QMAKE_EXECUTABLE}" DIRECTORY)
+    get_filename_component(QT_PREFIX_DIR "${QT_BIN_DIR}/.." ABSOLUTE)
+    find_program(WINDEPLOYQT_EXECUTABLE NAMES windeployqt
+        HINTS "${QT_BIN_DIR}"
+        NO_DEFAULT_PATH
+    )
+    if(NOT WINDEPLOYQT_EXECUTABLE)
+        message(FATAL_ERROR "windeployqt.exe was not found in ${QT_BIN_DIR}")
+    endif()
+endif()
+
+function(deploy_qt_runtime target)
+    if(NOT WIN32)
+        return()
+    endif()
+    add_custom_command(TARGET ${target} POST_BUILD
+        COMMAND "${WINDEPLOYQT_EXECUTABLE}"
+            $<IF:$<CONFIG:Debug>,--debug,--release>
+            --no-translations
+            --no-system-d3d-compiler
+            --no-opengl-sw
+            --no-compiler-runtime
+            --dir "$<TARGET_FILE_DIR:${target}>"
+            "$<TARGET_FILE:${target}>"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory
+            "$<TARGET_FILE_DIR:${target}>/platforms"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+            "${QT_PREFIX_DIR}/plugins/platforms/$<IF:$<CONFIG:Debug>,qoffscreend.dll,qoffscreen.dll>"
+            "$<TARGET_FILE_DIR:${target}>/platforms/$<IF:$<CONFIG:Debug>,qoffscreend.dll,qoffscreen.dll>"
+        COMMENT "Deploying Qt runtime for ${target}"
+        VERBATIM
+    )
+endfunction()
+
 add_executable(PeDataSourceTests pe_data_source_tests.cpp)
 target_link_libraries(PeDataSourceTests PRIVATE datasource)
 
@@ -77,6 +115,26 @@ target_link_libraries(PeViewerUiTests PRIVATE editors Qt::Widgets document SARib
 add_dependencies(PeViewerUiTests peviewer_translations)
 add_test(NAME PeViewerUiTests COMMAND PeViewerUiTests)
 set_tests_properties(PeViewerUiTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+foreach(test_target IN ITEMS
+    PeDataSourceTests
+    PeParseTests
+    RelocationsTests
+    api_set_tests
+    module_locator_tests
+    dependency_graph_tests
+    pe_module_store_tests
+    EditorTests
+    DocumentTests
+    DependencyTreeModelTests
+    DependencyTreeViewTests
+    PeHeadersWidgetTests
+    ImportsWidgetTests
+    SectionsWidgetTests
+    PeViewerUiTests
+)
+    deploy_qt_runtime(${test_target})
+endforeach()
 
 # Interactive visual preview; not registered with CTest because it runs an event loop.
 add_executable(NavigationTreeDemo navigation_tree_demo.cpp navigation_tree_demo.qrc)

@@ -85,8 +85,6 @@
       "configurePreset": "Release-x64",
       "configuration": "Release",
       "environment": {
-        "QTDIR": "F:/Program/Qt5/5.15.2/msvc2019_64",
-        "PATH": "F:/Program/Qt5/5.15.2/msvc2019_64/bin;$penv{PATH}",
         "QT_QPA_PLATFORM": "offscreen",
         "TEMP": "${sourceDir}/out/tmp",
         "TMP": "${sourceDir}/out/tmp"
