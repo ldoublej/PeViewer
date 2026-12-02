@@ -7,6 +7,7 @@
 #include <QItemSelectionModel>
 #include <QModelIndexList>
 #include <QQueue>
+#include <QSize>
 #include <QTreeView>
 #include <QVBoxLayout>
 
@@ -65,6 +66,7 @@ DependencyTreeWidget::DependencyTreeWidget(QWidget* parent)
     m_view->setWordWrap(false);
     m_view->setTextElideMode(Qt::ElideRight);
     m_view->setMouseTracking(true);
+    m_view->setIconSize(QSize(16, 16));
     m_view->setIndentation(14);  // Deep trees stay readable without wasting width.
     m_view->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     m_view->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);

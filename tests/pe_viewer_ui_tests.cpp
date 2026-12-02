@@ -15,6 +15,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFontMetrics>
+#include <QIcon>
+#include <QImage>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
@@ -100,6 +102,16 @@ void testActiveModuleSelector() {
     }
     tree->expand(rootIndex);
     QApplication::processEvents();
+
+    const QModelIndex dependencyIndex = tree->model()->index(0, 0, rootIndex);
+    require(dependencyIndex.isValid(), "The dependency tree has no module row");
+    const QPixmap rootPixmap = rootIndex.data(Qt::DecorationRole).value<QIcon>().pixmap(16, 16);
+    const QPixmap dependencyPixmap =
+        dependencyIndex.data(Qt::DecorationRole).value<QIcon>().pixmap(16, 16);
+    require(!rootPixmap.isNull() && !dependencyPixmap.isNull(),
+            "The dependency tree module icon is missing");
+    require(rootPixmap.toImage() != dependencyPixmap.toImage(),
+            "The executable and DLL modules use the same icon");
 
     tree->setCurrentIndex(rootIndex);
     QApplication::processEvents();

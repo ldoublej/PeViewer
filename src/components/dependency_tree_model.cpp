@@ -35,7 +35,10 @@ DependencyTreeModel::Status statusForError(DependencyError::Code code) {
 }
 }  // namespace
 
-DependencyTreeModel::DependencyTreeModel(QObject* parent) : QAbstractItemModel(parent) {}
+DependencyTreeModel::DependencyTreeModel(QObject* parent)
+    : QAbstractItemModel(parent),
+      m_executableIcon(QStringLiteral(":/PeViewer/resources/icons/module-exe.svg")),
+      m_libraryIcon(QStringLiteral(":/PeViewer/resources/icons/module-dll.svg")) {}
 
 DependencyTreeModel::~DependencyTreeModel() = default;
 
@@ -181,6 +184,11 @@ QVariant DependencyTreeModel::data(const QModelIndex& index, int role) const {
     }
     if (role == StatusRole) {
         return static_cast<int>(item->status);
+    }
+    if (role == Qt::DecorationRole && index.column() == ModuleColumn) {
+        const QString name = item->module ? item->module->identity() : item->name;
+        return name.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive) ? m_executableIcon
+                                                                         : m_libraryIcon;
     }
     switch (role) {
         case Qt::DisplayRole:

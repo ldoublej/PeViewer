@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QAbstractItemModel>
+#include <QIcon>
 #include <QString>
 #include <memory>
 
@@ -62,4 +63,6 @@ private:
 
     const DependencyGraph* m_graph = nullptr;
     std::unique_ptr<Item> m_root;
+    QIcon m_executableIcon;
+    QIcon m_libraryIcon;
 };
