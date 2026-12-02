@@ -48,7 +48,7 @@ Ribbon 只有「主页」一个页签（里面只有语言面板），「文件�
 
 | 类型 | 职责 | 数量 |
 |---|---|---|
-| `Document` | 一次打开的会话：数据源、根 `PeFile`、`PeFileStore`、依赖图，以及它的 `Editor` | 1 文件 : 1 文档 |
+| `Document` | 一次打开的会话：数据源、根 `PeModule`、`PeModuleStore`、依赖图，以及它的 `Editor` | 1 文件 : 1 文档 |
 | `DocumentManager` | 单例。`open/find/activate/close/closeAll`，维护文档列表与当前文档 | 1 |
 | `Editor` | 文档的呈现容器：显示名、能否关闭、视图集合 | 1 文档 : 1 Editor |
 | `EditorView` | 一个 Ribbon 页签 + 一个中央页面；负责面板/动作与页面 UI | 1 Editor : N 视图 |
@@ -81,33 +81,45 @@ Ribbon 只有「主页」一个页签（里面只有语言面板），「文件�
 ## 4. 分层
 
 ```
-peviewer ──> document ──> editor ──> Qt::Widgets + SARibbonBar
-   │                          ▲
-   └──────────────────────────┘
+peviewer ──> editors ──> components ──> document ──> editorsupport ──> Qt::Widgets
+   │                          │                            ▲
+   └──────────────────────────┴────────────────────────────┘
 ```
 
-- `editor`：框架层，只有 `Editor` / `EditorView` / `EditorViewRegistry`，不认识 PE，也不认识 `Document`；
+- `editorsupport`：框架层，只有 `Editor` / `EditorView` / `EditorViewRegistry`，不认识 PE，也不认识 `Document`；
 - `document`：会话层，`Document` 持有数据并从外部注入的工厂创建 `Editor`；
-- `peviewer`：应用层，`PeEditor`、具体视图、`EditorHost`、注册代码、主窗口。
+- `components`：可复用视图控件与当前模块选择对话框；
+- `editors`：具体 `PeEditor` 与各编辑器视图；
+- `peviewer`：应用层，`EditorHost`、注册代码、主窗口。
 
-依赖方向单向，没有循环：`document` 在 `.h` 里只前向声明 `class Editor;`，`editor` 里不出现 `Document`。
+依赖方向单向，没有循环：`document` 在 `.h` 里只前向声明 `class Editor;`，`editorsupport` 里不出现 `Document`。
 
 ## 5. 目录与构建目标
 
 ```
-src/editor/                      ← 新库 editor（Qt::Widgets + SARibbonBar）
+src/editorsupport/               ← 静态库 editorsupport（Qt::Widgets）
   editor.h / editor.cpp
   editor_view.h
   editor_view_registry.h / editor_view_registry.cpp
   CMakeLists.txt
-src/document/                    ← 由 src/workspace 改名
-  document.h / document.cpp          （原 workspace.*）
+src/document/                    ← 静态库 document
+  document.h / document.cpp
   document_manager.h / document_manager.cpp
   readme.md
   CMakeLists.txt                     （target: document）
-src/peviewer/
-  editors/pe_editor.h / pe_editor.cpp
-  editors/dependency_tree_editor_view.h / .cpp
+src/components/                  ← 静态库 components（视图控件与公共对话框）
+  active_module_controller.h / .cpp
+  active_module_selector.h / .cpp
+  dependency_tree_*.h / .cpp
+  header_table_widget.h / .cpp
+  pe_headers_widget.h / .cpp
+  CMakeLists.txt
+src/editors/                     ← 静态库 editors（具体 Editor 与视图）
+  pe_editor.h / pe_editor.cpp
+  dependency_tree_editor_view.h / .cpp
+  headers_editor_view.h / .cpp
+  CMakeLists.txt
+src/peviewer/                    ← 可执行程序 peviewer
   editor_host.h / editor_host.cpp
   editor_registration.h / editor_registration.cpp
   pe_viewer.h / pe_viewer.cpp / pe_viewer.ui
@@ -115,10 +127,12 @@ src/peviewer/
 
 CMake：
 
-- `src/editor/CMakeLists.txt`：`add_library(editor STATIC ...)`，`PUBLIC` 链接 `Qt::Widgets`、`SARibbonBar::SARibbonBar`；
-- `src/document/CMakeLists.txt`：`project(document)`，`PUBLIC` 链接 `Qt::Core`、`parse`、`datasource`、`dependencies`、`editor`；
-- `src/CMakeLists.txt`：`add_subdirectory("editor")`、`add_subdirectory("document")`（顺序在 `peviewer` 之前）；
-- `tests/CMakeLists.txt`：新增 `EditorTests`、`DocumentTests`（原 `WorkspaceTests` 改名），`PeViewerUiTests` 链接 `document`。
+- `src/editorsupport/CMakeLists.txt`：`add_library(editorsupport STATIC ...)`，`PUBLIC` 链接 `Qt::Widgets`；
+- `src/document/CMakeLists.txt`：`project(document)`，`PUBLIC` 链接 `Qt::Core`、`parse`、`datasource`、`dependencies`、`editorsupport`；
+- `src/components/CMakeLists.txt`：`add_library(components STATIC ...)`，链接 `document`、`dependencies`、`parse`、`SARibbonBar`、`Qt::Widgets`；
+- `src/editors/CMakeLists.txt`：`add_library(editors STATIC ...)`，链接 `editorsupport`、`components`、`document`、`SARibbonBar`、`Qt::Widgets`；
+- `src/CMakeLists.txt`：按 `editorsupport → document → components → editors → peviewer` 的顺序添加子目录；
+- `tests/CMakeLists.txt`：组件和视图测试直接链接 `components` / `editors`，不再重复编译库源文件。
 
 ## 6. 接口定义
 
@@ -127,7 +141,7 @@ CMake：
 ### 6.1 EditorView（外部扩展点）
 
 ```cpp
-// src/editor/editor_view.h
+// src/editorsupport/editor_view.h
 #pragma once
 
 #include <QString>
@@ -165,7 +179,7 @@ public:
 ### 6.2 Editor
 
 ```cpp
-// src/editor/editor.h
+// src/editorsupport/editor.h
 #pragma once
 
 #include <QString>
@@ -210,7 +224,7 @@ private:
 ### 6.3 EditorViewRegistry
 
 ```cpp
-// src/editor/editor_view_registry.h
+// src/editorsupport/editor_view_registry.h
 #pragma once
 
 #include <QString>
@@ -264,11 +278,11 @@ private:
 #include <memory>
 
 #include "file_module_locator.h"
-#include "pe_file_store.h"
+#include "pe_module_store.h"
 
 class DependencyGraph;
 class Editor;
-class PeFile;
+class PeModule;
 class PeFileDataSource;
 
 // 一次打开的会话：持有根文件、数据源、依赖文件、依赖图，以及该文档的 Editor。
@@ -287,19 +301,19 @@ public:
     Document& operator=(const Document&) = delete;
 
     const QString& path() const { return m_path; }
-    const PeFile& peFile() const;
+    const PeModule& peModule() const;
     const DependencyGraph& graph() const;
-    const PeFileStore& files() const { return m_files; }
+    const PeModuleStore& files() const { return m_files; }
     // nullptr only when the document was created without an editor factory.
     Editor* editor() const { return m_editor.get(); }
 
 private:
     QString m_path;
-    // 析构顺序：editor → graph → store → 根 PeFile → 数据源。
+    // 析构顺序：editor → graph → store → 根 PeModule → 数据源。
     // m_editor 最后声明，因此最先析构，视图不会碰到已释放的图。
     std::unique_ptr<PeFileDataSource> m_dataSource;
-    std::unique_ptr<PeFile> m_peFile;
-    PeFileStore m_files;
+    std::unique_ptr<PeModule> m_peModule;
+    PeModuleStore m_files;
     std::unique_ptr<DependencyGraph> m_graph;
     std::unique_ptr<Editor> m_editor;
 };
@@ -405,7 +419,7 @@ Document* DocumentManager::open(const QString& path, OpenMode mode) {
 ### 6.6 PeEditor
 
 ```cpp
-// src/peviewer/editors/pe_editor.h
+// src/editors/pe_editor.h
 #pragma once
 
 #include <document.h>
@@ -435,7 +449,7 @@ PeEditor::PeEditor(Document& document) : Editor(document.path()), m_document(doc
 ### 6.7 DependencyTreeEditorView
 
 ```cpp
-// src/peviewer/editors/dependency_tree_editor_view.h
+// src/editors/dependency_tree_editor_view.h
 #pragma once
 
 #include <editor_view.h>
@@ -544,7 +558,7 @@ PeViewer::on_actionOpen_triggered
  └─ DocumentManager::open(path)                  // 抛异常 → QMessageBox 提示
       ├─ 已打开？find() → activate → return
       ├─ new Document(path, options, editorFactory)
-      │    ├─ PeFileDataSource / PeFile / PeFileStore / DependencyGraph   // 失败抛异常
+      │    ├─ PeFileDataSource / PeModule / PeModuleStore / DependencyGraph   // 失败抛异常
       │    ├─ EditorFactory → PeEditor(document)
       │    └─ Editor::attachRegisteredViews() → 按 order 建 DependencyTreeEditorView
       ├─ push_back / emit documentOpened
@@ -580,7 +594,7 @@ int main(int argc, char* argv[]) {
 ```
 
 顺序不能反：窗口创建后随时可能触发 `open()`，而 `Document` 构造时会立刻调用工厂与注册表。
-注册函数放在 `src/peviewer/editor_registration.cpp`，只依赖 `editor` 与具体视图头文件。
+注册函数放在 `src/peviewer/editor_registration.cpp`，只依赖 `editorsupport`、`editors` 与具体视图头文件。
 
 ## 9. Ribbon 与中央区联动
 
@@ -719,7 +733,7 @@ void EditorHost::showView(EditorView* view) {
 
 ### P2 框架层 — 已完成
 
-1. 新增 `src/editor`（`Editor`、`EditorView`、`EditorViewRegistry`）；
+1. 新增 `src/editorsupport`（`Editor`、`EditorView`、`EditorViewRegistry`）；
 2. `Document` 增加 `m_editor` 与 `EditorFactory` 参数，末尾创建 Editor 并 `attachRegisteredViews()`；
 3. `DocumentManager` 增加 `setEditorFactory` / `currentEditor`；
 4. 新增 `tests/editor_tests.cpp`（假 Editor + 假视图）；

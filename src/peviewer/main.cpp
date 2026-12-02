@@ -9,6 +9,8 @@ int main(int argc, char* argv[]) {
     Q_INIT_RESOURCE(SARibbonResource);
     QCoreApplication::setOrganizationName(QStringLiteral("PeViewer"));
     QCoreApplication::setApplicationName(QStringLiteral("PeViewer"));
+
+    app.setWindowIcon(QIcon(":/PeViewer/resources/icons/logo.ico"));
     // Editors and views must be registered before any document can be opened.
     registerPeEditorViews();
     LanguageManager languageManager;

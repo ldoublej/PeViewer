@@ -1,5 +1,5 @@
 #include <pe_data_source.h>
-#include <pe_file.h>
+#include <pe_module.h>
 #include <pe_file_data_source.h>
 
 #include <QFile>
@@ -21,7 +21,7 @@ constexpr bool copyMoveDisabled =
     !std::is_copy_constructible<T>::value && !std::is_copy_assignable<T>::value &&
     !std::is_move_constructible<T>::value && !std::is_move_assignable<T>::value;
 
-static_assert(copyMoveDisabled<PeFile>);
+static_assert(copyMoveDisabled<PeModule>);
 static_assert(copyMoveDisabled<DosHeader>);
 static_assert(copyMoveDisabled<FileHeader>);
 static_assert(copyMoveDisabled<OptionalHeader>);
@@ -31,7 +31,7 @@ static_assert(copyMoveDisabled<Sections>);
 static_assert(copyMoveDisabled<Exports>);
 static_assert(copyMoveDisabled<Imports>);
 
-static_assert(std::is_member_function_pointer<decltype(&PeFile::parse)>::value);
+static_assert(std::is_member_function_pointer<decltype(&PeModule::parse)>::value);
 static_assert(std::is_member_function_pointer<decltype(&DosHeader::parse)>::value);
 static_assert(std::is_member_function_pointer<decltype(&FileHeader::parse)>::value);
 static_assert(std::is_member_function_pointer<decltype(&OptionalHeader::parse)>::value);
@@ -39,10 +39,10 @@ static_assert(std::is_member_function_pointer<decltype(&NtHeaders::parse)>::valu
 static_assert(std::is_member_function_pointer<decltype(&Section::parse)>::value);
 static_assert(std::is_member_function_pointer<decltype(&Sections::parse)>::value);
 static_assert(std::is_member_function_pointer<
-              decltype(static_cast<void (Imports::*)(const PeDataSource&, const PeFile&)>(
+              decltype(static_cast<void (Imports::*)(const PeDataSource&, const PeModule&)>(
                   &Imports::parse))>::value);
 static_assert(std::is_member_function_pointer<
-              decltype(static_cast<void (Exports::*)(const PeDataSource&, const PeFile&)>(
+              decltype(static_cast<void (Exports::*)(const PeDataSource&, const PeModule&)>(
                   &Exports::parse))>::value);
 
 void require(bool condition, const char* message = "PeParse assertion failed") {
@@ -93,7 +93,7 @@ struct Fixture {
     QByteArray bytes = QByteArray(0x1200, '\0');
     bool is64;
     mutable std::optional<ArraySource> parsedSource;
-    mutable PeFile* parsed = nullptr;
+    mutable PeModule* parsed = nullptr;
 
     ~Fixture() { delete parsed; }
     Fixture(const Fixture& other) : bytes(other.bytes), is64(other.is64) {}
@@ -222,11 +222,11 @@ struct Fixture {
         text(foa(0x1670), "Zeta");
         text(foa(0x1680), "Alias");
     }
-    const PeFile& parse() const {
+    const PeModule& parse() const {
         delete parsed;
         parsed = nullptr;
         parsedSource.emplace(bytes);
-        parsed = new PeFile(*parsedSource);
+        parsed = new PeModule(*parsedSource);
         parsed->parse();
         return *parsed;
     }
@@ -300,9 +300,9 @@ void optionalHeaderBounds() {
         require(pe.ntHeaders().optionalHeader().dataDirectories().empty());
         require(pe.sections().findByName(QStringLiteral(".test")) != nullptr);
         f.put(f.directoryCountOffset(), 1);
-        expectFailure([&] { return PeFile{ArraySource(f.bytes)}.parse(); });
+        expectFailure([&] { return PeModule{ArraySource(f.bytes)}.parse(); });
         f.put(Fixture::Coff + 16, fixed - 1, 2);
-        expectFailure([&] { return PeFile{ArraySource(f.bytes)}.parse(); });
+        expectFailure([&] { return PeModule{ArraySource(f.bytes)}.parse(); });
     }
     Fixture f;
     f.put(f.directoryCountOffset(), 0xffffffff);
@@ -406,53 +406,53 @@ void bssAndSectionNames() {
     require(pe.sections().findByName(QStringLiteral("ABCDEFGH")) != nullptr);
     require(pe.sections().findByRva(0x3000) && !pe.rvaToFileOffset(0x3000));
     f.put(second + 12, 0x2000);
-    expectFailure([&] { return PeFile{ArraySource(f.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(f.bytes)}.parse(); });
     f.put(second + 12, 0xfffff000);
     f.put(second + 8, 0x2000);
-    expectFailure([&] { return PeFile{ArraySource(f.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(f.bytes)}.parse(); });
 }
 
 void headersRejectMalformedData() {
-    expectFailure([] { return PeFile{ArraySource(QByteArray())}.parse(); });
+    expectFailure([] { return PeModule{ArraySource(QByteArray())}.parse(); });
     Fixture f;
-    expectFailure([&] { return PeFile{ArraySource(f.bytes, false)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(f.bytes, false)}.parse(); });
     expectFailure<PeDataSourceError>(
-        [&] { return PeFile{ArraySource(f.bytes, true, true)}.parse(); });
+        [&] { return PeModule{ArraySource(f.bytes, true, true)}.parse(); });
     auto bad = f;
     bad.put(0, 0, 2);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     for (quint32 offset : {quint32(0xffffffff), quint32(0x20)}) {
         bad = f;
         bad.put(0x3c, offset);
-        expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+        expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     }
     bad = f;
     bad.put(0x3c, 0x100000);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.put(Fixture::Nt, 0);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.put(Fixture::Optional, 0x107, 2);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.put(Fixture::Coff + 16, 1, 2);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.put(Fixture::Optional + 36, 0);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.put(Fixture::Optional + 60, 0x100);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.bytes.chop(1);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.put(bad.sectionOffset() + 20, 0x100);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.put(bad.sectionOffset() + 12, 0xfffffff0);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
 }
 
 void directoriesRejectMalformedData() {
@@ -460,57 +460,57 @@ void directoriesRejectMalformedData() {
     f.imports();
     auto bad = f;
     bad.setDirectory(1, 0x1100, 20);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.setDirectory(1, 0, 40);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.setDirectory(1, 0xfffffff0, 40);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.putRva(0x110c, 0x2100);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.putRva(0x1100, 0x1ffc);
     bad.putRva(0x1ffc, 0x80000042);
     // Missing thunk terminator.
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.putRva(0x1200, 0x80010042);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.putRva(0x1248, 1);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     Fixture wide(true);
     wide.imports();
     wide.putRva(0x1200, Q_UINT64_C(0x100001280), 8);
-    expectFailure([&] { return PeFile{ArraySource(wide.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(wide.bytes)}.parse(); });
 
     f = Fixture();
     f.exports();
     bad = f;
     bad.setDirectory(0, 0x1400, 39);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.putRva(0x1640, 4, 2);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.putRva(0x1414, 0xffffffff);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.putRva(0x1410, 0xffffffff);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.putRva(0x141c, 0);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.putRva(0x1608, 0x14fe);
     bad.bytes[bad.foa(0x14fe)] = 'A';
     bad.bytes[bad.foa(0x14ff)] = 'B';
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
     bad = f;
     bad.putRva(0x1600, 0x3000);
-    expectFailure([&] { return PeFile{ArraySource(bad.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(bad.bytes)}.parse(); });
 }
 
 void stringsAndLimits() {
@@ -527,7 +527,7 @@ void stringsAndLimits() {
     f.imports();
     f.putRva(0x110c, 0x2000);
     std::memset(f.bytes.data() + f.foa(0x2000), 'A', 4096);
-    expectFailure([&] { return PeFile{ArraySource(f.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(f.bytes)}.parse(); });
 }
 
 void crossSectionReads() {
@@ -586,7 +586,7 @@ void countLimits() {
     sections.put(Fixture::Coff + 2, 4097, 2);
     sections.put(Fixture::Optional + 60, 0x30000);
     sections.put(Fixture::Optional + 56, 0x40000);
-    expectFailure([&] { return PeFile{ArraySource(sections.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(sections.bytes)}.parse(); });
 
     Fixture imports;
     imports.bytes.resize(0x70000);
@@ -600,7 +600,7 @@ void countLimits() {
     for (int i = 0; i <= 100000; ++i) {
         imports.put(imports.foa(0x1240) + i * 4, 0x80000001);
     }
-    expectFailure([&] { return PeFile{ArraySource(imports.bytes)}.parse(); });
+    expectFailure([&] { return PeModule{ArraySource(imports.bytes)}.parse(); });
 }
 
 void fileSourceIntegration() {
@@ -614,7 +614,7 @@ void fileSourceIntegration() {
     require(output.open(QIODevice::WriteOnly));
     require(output.write(f.bytes) == f.bytes.size());
     output.close();
-    std::optional<PeFile> pe;
+    std::optional<PeModule> pe;
     {
         PeFileDataSource source(path);
         pe.emplace(source);
@@ -656,7 +656,7 @@ void readFailuresThrow() {
                                f.foa(0x14c0)};
         for (int offset : offsets) {
             expectFailure<PeDataSourceError>([&] {
-                return PeFile{ArraySource(f.bytes, true, false, static_cast<quint64>(offset))}
+                return PeModule{ArraySource(f.bytes, true, false, static_cast<quint64>(offset))}
                     .parse();
             });
         }
@@ -728,7 +728,7 @@ void componentParsers() {
 void exceptionDetails() {
     using Code = ParseError::Code;
     Fixture f;
-    auto error = captureError([&] { PeFile{ArraySource(f.bytes, false)}.parse(); });
+    auto error = captureError([&] { PeModule{ArraySource(f.bytes, false)}.parse(); });
     require(error.code() == Code::UnsupportedLayout && !error.directoryIndex());
     auto bad = f;
     bad.put(0, 0, 2);
@@ -742,7 +742,7 @@ void exceptionDetails() {
     bad.put(Fixture::Optional, 0x107, 2);
     error = captureError([&] { bad.parse(); });
     require(error.code() == Code::UnsupportedFormat && error.offset() == Fixture::Optional);
-    error = captureError([] { PeFile{ArraySource(QByteArray())}.parse(); });
+    error = captureError([] { PeModule{ArraySource(QByteArray())}.parse(); });
     require(error.code() == Code::TruncatedData && error.offset() == 0);
 
     f.imports();
@@ -764,7 +764,7 @@ void exceptionDetails() {
     for (int offset :
          {0, Fixture::Optional + 72, f.sectionOffset(), f.foa(0x1200), f.foa(0x1600)}) {
         const auto sourceError = captureError<PeDataSourceError>(
-            [&] { return PeFile{ArraySource(f.bytes, true, false, quint64(offset))}.parse(); });
+            [&] { return PeModule{ArraySource(f.bytes, true, false, quint64(offset))}.parse(); });
         require(sourceError.code() == PeDataSourceError::Code::Io);
         require(sourceError.offset() == quint64(offset));
         require(sourceError.length() > 0 && std::strlen(sourceError.what()) > 0);
@@ -785,7 +785,7 @@ void ownershipCleanup() {
 
     const auto cycle = [&] {
         source = ArraySource(f.bytes);
-        PeFile* file = new PeFile(source);
+        PeModule* file = new PeModule(source);
         file->parse();
         require(file->dosHeader().magic() == 0x5a4d);
         require(file->ntHeaders().fileHeader().numberOfSections() == 1);
@@ -820,10 +820,10 @@ void ownershipCleanup() {
         file->parse();
         require(!file->isPe32Plus() && file->imports().empty() && file->exports() == nullptr);
         delete file;
-        expectFailure<PeDataSourceError>([&] { return PeFile{headerFailure}.parse(); });
-        expectFailure([&] { return PeFile{sectionFailure}.parse(); });
-        expectFailure<PeDataSourceError>([&] { return PeFile{importFailure}.parse(); });
-        expectFailure<PeDataSourceError>([&] { return PeFile{exportFailure}.parse(); });
+        expectFailure<PeDataSourceError>([&] { return PeModule{headerFailure}.parse(); });
+        expectFailure([&] { return PeModule{sectionFailure}.parse(); });
+        expectFailure<PeDataSourceError>([&] { return PeModule{importFailure}.parse(); });
+        expectFailure<PeDataSourceError>([&] { return PeModule{exportFailure}.parse(); });
     };
     cycle();  // Initialize any runtime caches before checking allocations.
 #if defined(_MSC_VER) && defined(_DEBUG)
@@ -870,10 +870,10 @@ int main(int argc, char** argv) {
         }
     }
     for (int i = 1; i < argc; ++i) {
-        PeFile* pe = nullptr;
+        PeModule* pe = nullptr;
         try {
             PeFileDataSource source(QString::fromLocal8Bit(argv[i]));
-            pe = new PeFile(source);
+            pe = new PeModule(source);
             pe->parse();
             std::printf(
                 "PASS: %s: PE%s, %zu sections, %zu import modules, %zu "

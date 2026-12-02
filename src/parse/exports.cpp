@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-#include "pe_file.h"
+#include "pe_module.h"
 #include "detail/parse_utils.h"
 
 const ExportEntry* Exports::findByName(const QString& name) const {
@@ -35,11 +35,11 @@ using Code = ParseError::Code;
     PE_READ_VALUE(object.field,            \
                   readScalar<decltype(object.field)>(source, (base) + offsetof(type, field)))
 
-void Exports::parse(const PeDataSource& source, const PeFile& file) {
+void Exports::parse(const PeDataSource& source, const PeModule& file) {
     quint64 stringBytes = 0;
     parse(source, file, stringBytes);
 }
-void Exports::parse(const PeDataSource& source, const PeFile& file, quint64& stringBytes) {
+void Exports::parse(const PeDataSource& source, const PeModule& file, quint64& stringBytes) {
     const auto dir = directory(file, IMAGE_DIRECTORY_ENTRY_EXPORT);
     if (!dir) {
         m_header = {};

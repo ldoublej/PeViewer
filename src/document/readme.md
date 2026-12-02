@@ -1,7 +1,7 @@
 # document
 
-`Document` 表示一次打开的会话：持有 `PeFileDataSource`、根 `PeFile`、
-`PeFileStore`、由它们构建的 `DependencyGraph`，以及该文档的 `Editor`。
+`Document` 表示一次打开的会话：持有 `PeFileDataSource`、根 `PeModule`、
+`PeModuleStore`、由它们构建的 `DependencyGraph`，以及该文档的 `Editor`。
 构造时完成打开、解析、依赖构建和编辑器创建，失败通过异常报告，不会留下半成品。
 
 ```cpp
@@ -51,8 +51,8 @@ manager->closeAll();                         // 关闭全部文档
 `closeAll()` 先清空列表及当前文档，必要时发出一次 `documentActivated(nullptr)`，
 再为每个移除的文档发出 `documentClosed`，不会逐个激活中间文档。
 
-生命周期：`Document` 内部按 `graph → PeFileStore → 根 PeFile → 数据源` 的顺序析构。
-调用方在会话期间可安全借用 `graph()`、`peFile()` 和 `files()` 的引用，但不能在
+生命周期：`Document` 内部按 `graph → PeModuleStore → 根 PeModule → 数据源` 的顺序析构。
+调用方在会话期间可安全借用 `graph()`、`peModule()` 和 `files()` 的引用，但不能在
 `close()`/`closeAll()` 之后继续持有 `Document*`。
 
 `Document` 之后会持有该文档的 `Editor`（视图集合），`DocumentManager` 仍然是唯一门面，

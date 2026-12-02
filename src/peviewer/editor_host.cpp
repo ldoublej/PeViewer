@@ -5,6 +5,7 @@
 #include <SARibbonBar.h>
 #include <SARibbonCategory.h>
 
+#include "components/active_module_controller.h"
 #include "document.h"
 #include "document_manager.h"
 #include "editor.h"
@@ -31,6 +32,7 @@ void EditorHost::detachViews() {
 }
 
 void EditorHost::retranslateUi() {
+    ActiveModuleController::instance()->retranslateUi();
     for (auto it = m_pageViews.cbegin(); it != m_pageViews.cend(); ++it) {
         it.value()->retranslateUi();
         it.key()->setCategoryName(it.value()->title());

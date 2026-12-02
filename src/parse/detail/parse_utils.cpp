@@ -3,12 +3,12 @@
 #include <algorithm>
 #include <limits>
 
-#include "pe_file.h"
+#include "pe_module.h"
 
 namespace PeParseDetail {
 namespace {
 using Code = ParseError::Code;
-quint64 mappedBytes(const PeFile& file, quint32 rva) {
+quint64 mappedBytes(const PeModule& file, quint32 rva) {
     const auto offset = file.rvaToFileOffset(rva);
     if (!offset) {
         fail(Code::InvalidRva, QStringLiteral("RVA %1 has no file data").arg(rva));
@@ -48,7 +48,7 @@ quint32 addRva(quint32 rva, quint64 delta) {
     return static_cast<quint32>(rva + delta);
 }
 
-void checkRvaRange(const PeFile& file, quint32 rva, quint64 size) {
+void checkRvaRange(const PeModule& file, quint32 rva, quint64 size) {
     if (size > Q_UINT64_C(0x100000000) - rva) {
         fail(Code::InvalidRva, QStringLiteral("Invalid RVA range at %1").arg(rva));
     }
@@ -71,7 +71,7 @@ QByteArray readBytes(const PeDataSource& source, quint64 offset, std::size_t siz
     return source.readBytes(offset, size);
 }
 
-QByteArray readBytesAtRva(const PeDataSource& source, const PeFile& file, quint32 rva,
+QByteArray readBytesAtRva(const PeDataSource& source, const PeModule& file, quint32 rva,
                           std::size_t size) {
     checkRvaRange(file, rva, size);
     if (size > static_cast<std::size_t>((std::numeric_limits<int>::max)())) {
@@ -93,7 +93,7 @@ QByteArray readBytesAtRva(const PeDataSource& source, const PeFile& file, quint3
     return bytes;
 }
 
-QString readCString(const PeDataSource& source, const PeFile& file, quint32 rva,
+QString readCString(const PeDataSource& source, const PeModule& file, quint32 rva,
                     quint64& stringBytes, quint64 maxLength) {
     const quint64 limit = (std::min)(maxLength, MaxStringLength);
     QByteArray bytes;
@@ -126,7 +126,7 @@ QString readCString(const PeDataSource& source, const PeFile& file, quint32 rva,
          file.rvaToFileOffset(rva));
 }
 
-std::optional<IMAGE_DATA_DIRECTORY> directory(const PeFile& file, int index) {
+std::optional<IMAGE_DATA_DIRECTORY> directory(const PeModule& file, int index) {
     const auto result =
         file.ntHeaders().optionalHeader().dataDirectory(static_cast<std::size_t>(index));
     if (!result || (result->VirtualAddress == 0 && result->Size == 0)) {

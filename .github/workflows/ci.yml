@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [ "dev" ]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "3rdpty/**"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+  pull_request:
+    branches: [ "dev" ]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "3rdpty/**"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+
+env:
+  WORKFLOW_PRESET: release
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout with submodules
+      uses: actions/checkout@v4
+      with:
+        submodules: recursive
+
+    - name: Setup MSVC
+      uses: ilammy/msvc-dev-cmd@v1
+      with:
+        arch: x64
+    - name: Install Qt 5.15.2 (MSVC)
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: '5.15.2'
+        arch: 'win64_msvc2019_64'
+        cache: true
+
+    - name: Execute CMake Workflow
+      run: cmake --workflow --preset ${{ env.WORKFLOW_PRESET }}

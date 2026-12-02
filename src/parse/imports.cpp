@@ -1,6 +1,6 @@
 #include "imports.h"
 
-#include "pe_file.h"
+#include "pe_module.h"
 #include "detail/parse_utils.h"
 
 const QString& ImportModule::dllName() const { return m_name; }
@@ -16,7 +16,7 @@ using namespace PeParseDetail;
 
 namespace {
 using Code = ParseError::Code;
-quint64 readThunk(const PeDataSource& source, const PeFile& file, quint32 rva, bool is64) {
+quint64 readThunk(const PeDataSource& source, const PeModule& file, quint32 rva, bool is64) {
     if (is64) {
         return readAtRva<quint64>(source, file, rva);
     }
@@ -25,11 +25,11 @@ quint64 readThunk(const PeDataSource& source, const PeFile& file, quint32 rva, b
 }
 }  // namespace
 
-void Imports::parse(const PeDataSource& source, const PeFile& file) {
+void Imports::parse(const PeDataSource& source, const PeModule& file) {
     quint64 stringBytes = 0;
     parse(source, file, stringBytes);
 }
-void Imports::parse(const PeDataSource& source, const PeFile& file, quint64& stringBytes) {
+void Imports::parse(const PeDataSource& source, const PeModule& file, quint64& stringBytes) {
     std::vector<ImportModule> result;
 
     const auto dir = directory(file, IMAGE_DIRECTORY_ENTRY_IMPORT);

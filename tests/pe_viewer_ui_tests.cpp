@@ -1,38 +1,51 @@
-#include <QAction>
-#include <QApplication>
-#include <QAbstractItemView>
-#include <QComboBox>
-#include <QCompleter>
-#include <QDir>
-#include <QFile>
-#include <QFontMetrics>
-#include <QLocale>
-#include <QKeyEvent>
-#include <QLabel>
-#include <QLineEdit>
-#include <QMenuBar>
-#include <QSettings>
-#include <QStackedWidget>
-#include <QStatusBar>
-#include <QTableWidget>
-#include <QTemporaryDir>
-#include <QTreeView>
-#include <QToolButton>
-#include <QWidget>
-#include <editor.h>
 #include <SARibbonApplicationButton.h>
 #include <SARibbonBar.h>
 #include <SARibbonCategory.h>
 #include <SARibbonMenu.h>
 #include <SARibbonPanel.h>
 #include <SARibbonQuickAccessBar.h>
+#include <editor.h>
+
+#include <QAbstractItemView>
+#include <QAction>
+#include <QApplication>
+#include <QComboBox>
+#include <QCompleter>
+#include <QDialogButtonBox>
+#include <QDir>
+#include <QFile>
+#include <QFontMetrics>
+#include <QIcon>
+#include <QImage>
+#include <QKeyEvent>
+#include <QLabel>
+#include <QLineEdit>
+#include <QLocale>
+#include <QMenuBar>
+#include <QPixmap>
+#include <QPushButton>
+#include <QSettings>
+#include <QStackedWidget>
+#include <QStatusBar>
+#include <QTableWidget>
+#include <QTemporaryDir>
+#include <QToolButton>
+#include <QTreeView>
+#include <QWidget>
 #include <iostream>
 #include <stdexcept>
 
+#include "components/active_module_controller.h"
+#include "components/active_module_selector.h"
+#include "components/dependency_tree_model.h"
 #include "dependencies_test_support.h"
+#include "dependency_graph.h"
+#include "dialogs/about_dialog.h"
 #include "document.h"
 #include "document_manager.h"
 #include "editor_registration.h"
+#include "editors/headers_editor_view.h"
+#include "editors/pe_editor.h"
 #include "language_manager.h"
 #include "pe_viewer.h"
 
@@ -41,6 +54,124 @@ void require(bool condition, const char* message) {
     if (!condition) {
         throw std::runtime_error(message);
     }
+}
+
+void testActiveModuleSelector() {
+    QTemporaryDir temporary;
+    require(temporary.isValid(), "Temporary directory failed");
+    const QDir dir(temporary.path());
+    DependencyTests::writePe(dir, QStringLiteral("selector.exe"), {QStringLiteral("a.dll")});
+    DependencyTests::writePe(dir, QStringLiteral("a.dll"));
+    const QString path = dir.filePath(QStringLiteral("selector.exe"));
+
+    Document document(path, FileLocatorOptions{});
+    const ModuleNode& root = document.graph().root();
+    const ModuleNode* dependency = nullptr;
+    for (const DependencyEdge& edge : root.dependencies()) {
+        if (edge.module) {
+            dependency = edge.module;
+            break;
+        }
+    }
+    require(dependency != nullptr, "The selector fixture dependency was not resolved");
+
+    ActiveModuleSelector selector;
+    QObject context;
+    const ModuleNode* emittedModule = nullptr;
+    QObject::connect(&selector, &ActiveModuleSelector::moduleSelected, &context,
+                     [&](const ModuleNode* module) { emittedModule = module; });
+    selector.setContext(document.graph(), dependency);
+    selector.show();
+    QApplication::processEvents();
+    require(!selector.isModal(), "The active module selector is modal");
+    auto* buttons = selector.findChild<QDialogButtonBox*>();
+    require(buttons && buttons->button(QDialogButtonBox::Close) &&
+                !buttons->button(QDialogButtonBox::Ok),
+            "The active module selector still has a selection button");
+    auto* tree = selector.findChild<QTreeView*>(QStringLiteral("dependencyTreeView"));
+    auto* model = tree ? qobject_cast<DependencyTreeModel*>(tree->model()) : nullptr;
+    require(tree && model, "The active module selector has no dependency tree");
+    require(
+        model->moduleFromIndex(tree->currentIndex()) == dependency && emittedModule == dependency,
+        "The current module was not selected by default");
+
+    const QModelIndex rootIndex = tree->model()->index(0, 0);
+    require(rootIndex.isValid(), "The dependency tree has no root row");
+    if (tree->model()->canFetchMore(rootIndex)) {
+        tree->model()->fetchMore(rootIndex);
+    }
+    tree->expand(rootIndex);
+    QApplication::processEvents();
+
+    const QModelIndex dependencyIndex = tree->model()->index(0, 0, rootIndex);
+    require(dependencyIndex.isValid(), "The dependency tree has no module row");
+    const QPixmap rootPixmap = rootIndex.data(Qt::DecorationRole).value<QIcon>().pixmap(16, 16);
+    const QPixmap dependencyPixmap =
+        dependencyIndex.data(Qt::DecorationRole).value<QIcon>().pixmap(16, 16);
+    require(!rootPixmap.isNull() && !dependencyPixmap.isNull(),
+            "The dependency tree module icon is missing");
+    require(rootPixmap.toImage() != dependencyPixmap.toImage(),
+            "The executable and DLL modules use the same icon");
+
+    tree->setCurrentIndex(rootIndex);
+    QApplication::processEvents();
+    require(emittedModule == &root && selector.selectedModule() == &root && selector.isVisible(),
+            "Single-clicking the root module did not switch the active module");
+}
+
+void testHeadersFollowActiveModule() {
+    QTemporaryDir temporary;
+    require(temporary.isValid(), "Temporary directory failed");
+    const QDir dir(temporary.path());
+    DependencyTests::writePe(dir, QStringLiteral("headers.exe"), {QStringLiteral("a.dll")});
+    QByteArray dependencyBytes = DependencyTests::makePe();
+    DependencyTests::put(dependencyBytes, 0x88, quint32(0x12345678));
+    DependencyTests::writeFile(dir.filePath(QStringLiteral("a.dll")), dependencyBytes);
+    const QString path = dir.filePath(QStringLiteral("headers.exe"));
+
+    auto document = std::make_unique<Document>(path, FileLocatorOptions{}, [](Document& value) {
+        return std::make_unique<PeEditor>(value);
+    });
+    require(document->editor() && document->editor()->views().size() == 6,
+            "The editor views were not attached");
+    auto* headers = dynamic_cast<HeadersEditorView*>(document->editor()->views().front().get());
+    require(headers != nullptr, "The first editor view is not the headers view");
+    QWidget* content = headers->contentWidget();
+    auto* fileTable = content->findChild<QTableWidget*>(QStringLiteral("fileHeaderTable"));
+    require(fileTable && fileTable->item(2, 1)->text() == QStringLiteral("0x00000000"),
+            "The headers view did not start with the root module");
+
+    const ModuleNode* dependency = nullptr;
+    for (const DependencyEdge& edge : document->graph().root().dependencies()) {
+        if (edge.module) {
+            dependency = edge.module;
+            break;
+        }
+    }
+    require(dependency != nullptr, "The headers fixture dependency was not resolved");
+    document->setActiveModule(dependency);
+    QApplication::processEvents();
+    require(fileTable->item(2, 1)->text() == QStringLiteral("0x12345678"),
+            "The headers view did not follow the active module");
+}
+
+void testAboutDialog() {
+    AboutDialog dialog;
+    auto* logo = dialog.findChild<QLabel*>(QStringLiteral("aboutLogo"));
+    auto* title = dialog.findChild<QLabel*>(QStringLiteral("aboutTitle"));
+    auto* version = dialog.findChild<QLabel*>(QStringLiteral("aboutVersion"));
+    auto* buildTime = dialog.findChild<QLabel*>(QStringLiteral("aboutBuildTime"));
+    auto* github = dialog.findChild<QLabel*>(QStringLiteral("aboutGithub"));
+    require(logo && logo->pixmap() && !logo->pixmap()->isNull(),
+            "The About dialog logo is missing");
+    require(title && title->text() == QStringLiteral("PeViewer"),
+            "The About dialog title is missing");
+    require(version && version->text().contains(QStringLiteral(PEVIEWER_VERSION)),
+            "The About dialog version is missing");
+    require(buildTime && buildTime->text().contains(QStringLiteral("Build time:")),
+            "The About dialog build time is missing");
+    require(github && github->text().contains(QStringLiteral("github.com/ldoublej/PeViewer")),
+            "The About dialog GitHub address is missing");
 }
 
 void testLanguageSwitching() {
@@ -59,10 +190,20 @@ void testLanguageSwitching() {
         auto* documentCombo = window.findChild<QComboBox*>(QStringLiteral("documentCombo"));
         auto* english = window.findChild<QAction*>(QStringLiteral("actionEnglish"));
         auto* chinese = window.findChild<QAction*>(QStringLiteral("actionSimplifiedChinese"));
+        auto* aboutButton = window.findChild<QPushButton*>(QStringLiteral("homeAboutButton"));
+        auto* aboutAction = window.findChild<QAction*>(QStringLiteral("actionAbout"));
+        auto* helpPanel = window.findChild<SARibbonPanel*>(QStringLiteral("ribbonHelp"));
         require(languagePanel && applicationButton && fileMenu && openAction && closeAction &&
-                    home && documentCombo && english && chinese &&
-                    window.menuWidget() == window.ribbonBar(),
+                    home && documentCombo && english && chinese && aboutButton && aboutAction &&
+                    helpPanel && window.menuWidget() == window.ribbonBar(),
                 "Ribbon is incomplete or not installed as the menu widget");
+        require(aboutButton->text() == QStringLiteral("About...") &&
+                    aboutAction->text() == QStringLiteral("About") &&
+                    helpPanel->panelName() == QStringLiteral("Help") &&
+                    helpPanel->actionToRibbonToolButton(aboutAction) &&
+                    SARibbonPanel::getActionRowProportionProperty(aboutAction) ==
+                        SARibbonPanelItem::Large,
+                "English About button or Ribbon action is incorrect");
         require(applicationButton->menu() == fileMenu && fileMenu->actions().contains(openAction) &&
                     fileMenu->actions().contains(closeAction) &&
                     !window.findChild<SARibbonPanel*>(QStringLiteral("ribbonFile")),
@@ -82,7 +223,8 @@ void testLanguageSwitching() {
                     languagePanel->panelName() == QStringLiteral("Language"),
                 "English Ribbon labels are incorrect");
         require(documentCombo->accessibleName() == QStringLiteral("Document") &&
-                    documentCombo->lineEdit()->placeholderText() == QStringLiteral("Search documents..."),
+                    documentCombo->lineEdit()->placeholderText() ==
+                        QStringLiteral("Search documents..."),
                 "English document selector is incorrect");
         require(window.statusBar()->currentMessage() == QStringLiteral("Ready"),
                 "English status is incorrect");
@@ -99,15 +241,21 @@ void testLanguageSwitching() {
                     languagePanel->panelName() == QStringLiteral("语言"),
                 "Ribbon labels were not retranslated");
         require(documentCombo->accessibleName() == QStringLiteral("文档") &&
-                    documentCombo->lineEdit()->placeholderText() == QStringLiteral("搜索文档..."),
-                "Document selector was not retranslated");
+                    documentCombo->lineEdit()->placeholderText() == QStringLiteral("搜索文档...") &&
+                    aboutButton->text() == QStringLiteral("关于...") &&
+                    aboutAction->text() == QStringLiteral("关于") &&
+                    helpPanel->panelName() == QStringLiteral("帮助"),
+                "Document selector or About button was not retranslated");
         require(window.statusBar()->currentMessage() == QStringLiteral("就绪"),
                 "C++ text was not retranslated");
         require(chinese->isChecked() && !english->isChecked(), "Chinese selection is incorrect");
 
         english->trigger();
         QApplication::processEvents();
-        require(languagePanel->panelName() == QStringLiteral("Language"),
+        require(languagePanel->panelName() == QStringLiteral("Language") &&
+                    aboutButton->text() == QStringLiteral("About...") &&
+                    aboutAction->text() == QStringLiteral("About") &&
+                    helpPanel->panelName() == QStringLiteral("Help"),
                 "Switching back to English failed");
         require(window.statusBar()->currentMessage() == QStringLiteral("Ready"),
                 "English status was not restored");
@@ -206,19 +354,23 @@ void testDocumentSelector() {
     auto* homePage = window.findChild<QWidget*>(QStringLiteral("homePage"));
     auto* closeAction = window.findChild<QAction*>(QStringLiteral("actionClose"));
     auto* fileMenu = window.findChild<SARibbonMenu*>(QStringLiteral("ribbonFileMenu"));
-    auto* fileButton = window.findChild<SARibbonApplicationButton*>(QStringLiteral("ribbonApplicationButton"));
+    auto* fileButton =
+        window.findChild<SARibbonApplicationButton*>(QStringLiteral("ribbonApplicationButton"));
     require(combo && stack && homePage && closeAction && fileMenu && fileButton &&
                 fileMenu->actions().contains(closeAction),
             "Document selector, view stack or file menu is missing");
-    require(fileButton->width() - fileButton->fontMetrics().horizontalAdvance(fileButton->text()) <= 40,
-            "File button is much wider than its text");
+    require(
+        fileButton->width() - fileButton->fontMetrics().horizontalAdvance(fileButton->text()) <= 40,
+        "File button is much wider than its text");
     require(combo->parentWidget() == window.ribbonBar()->quickAccessBar(),
             "Document selector is not in the title bar");
     const QPoint comboTop = combo->mapTo(window.ribbonBar(), QPoint());
-    require(comboTop.y() >= 0 && comboTop.y() + combo->height() <= window.ribbonBar()->titleBarHeight(),
-            "Document selector extends outside the title bar");
+    require(
+        comboTop.y() >= 0 && comboTop.y() + combo->height() <= window.ribbonBar()->titleBarHeight(),
+        "Document selector extends outside the title bar");
     require(combo->count() == 0 && combo->currentIndex() == -1 && !combo->isEnabled() &&
-                !closeAction->isEnabled(), "Empty document controls are enabled or selected");
+                !closeAction->isEnabled(),
+            "Empty document controls are enabled or selected");
     require(stack->currentWidget() == homePage, "Empty window does not show the home page");
 
     Document* first = manager->open(firstPath, DocumentManager::OpenMode::OpenOnly);
@@ -244,7 +396,8 @@ void testDocumentSelector() {
     searchDocuments(combo, QStringLiteral("LEFT&PART"));
     auto* completer = combo->completer();
     require(manager->current() == second && completer->completionCount() == 1 &&
-                completer->popup()->isVisible(), "Typing did not filter paths without switching documents");
+                completer->popup()->isVisible(),
+            "Typing did not filter paths without switching documents");
     completer->popup()->setCurrentIndex(completer->completionModel()->index(0, 0));
     pressKey(completer->popup(), Qt::Key_Return);
     require(manager->current() == first && combo->currentData().toString() == firstPath &&
@@ -260,7 +413,8 @@ void testDocumentSelector() {
     manager->activate(first);
 
     searchDocuments(combo, QStringLiteral("APP.EXE"));
-    require(completer->completionCount() == 2, "Filename search did not include all matching documents");
+    require(completer->completionCount() == 2,
+            "Filename search did not include all matching documents");
     pressKey(completer->popup(), Qt::Key_Escape);
     require(!completer->popup()->isVisible() && manager->current() == first &&
                 combo->currentText() == QDir::toNativeSeparators(firstPath),
@@ -278,8 +432,9 @@ void testDocumentSelector() {
     require(activePage != nullptr, "Active document page is missing");
     activePage->setFocus();
     QApplication::processEvents();
-    require(manager->current() == first && combo->currentText() == QDir::toNativeSeparators(firstPath),
-            "Leaving the search field did not restore the current document");
+    require(
+        manager->current() == first && combo->currentText() == QDir::toNativeSeparators(firstPath),
+        "Leaving the search field did not restore the current document");
     manager->open(firstPath);
     require(combo->count() == 2, "Reopening a document duplicated its item");
 
@@ -313,13 +468,13 @@ void testDocumentSelector() {
             "Opening an inactive document changed the selection");
     searchDocuments(combo, QStringLiteral("right"));
     require(manager->close(second) && combo->count() == 1 &&
-                combo->currentData().toString() == firstPath &&
-                !completer->popup()->isVisible(),
+                combo->currentData().toString() == firstPath && !completer->popup()->isVisible(),
             "Closing a search result did not clear the stale popup and preserve selection");
     manager->open(secondPath, DocumentManager::OpenMode::OpenOnly);
     manager->closeAll();
     require(combo->count() == 0 && combo->currentIndex() == -1 && combo->currentText().isEmpty() &&
-                !combo->isEnabled() && !closeAction->isEnabled() && stack->currentWidget() == homePage &&
+                !combo->isEnabled() && !closeAction->isEnabled() &&
+                stack->currentWidget() == homePage &&
                 window.statusBar()->currentMessage() == QStringLiteral("就绪"),
             "Closing all documents did not clear the selector and view pages");
     manager->open(firstPath);
@@ -366,39 +521,101 @@ void testEditorViews() {
     Document* document = manager->open(path);
     QApplication::processEvents();
     auto* headersPage = window.findChild<SARibbonCategory*>(QStringLiteral("editorView/headers"));
+    auto* sectionsPage = window.findChild<SARibbonCategory*>(QStringLiteral("editorView/sections"));
+    auto* relocationsPage =
+        window.findChild<SARibbonCategory*>(QStringLiteral("editorView/relocations"));
+    auto* importsPage = window.findChild<SARibbonCategory*>(QStringLiteral("editorView/imports"));
+    auto* exportsPage = window.findChild<SARibbonCategory*>(QStringLiteral("editorView/exports"));
     auto* dependencyPage =
         window.findChild<SARibbonCategory*>(QStringLiteral("editorView/dependency-tree"));
-    require(document && document->editor() && headersPage && dependencyPage &&
-                document->editor()->views().size() == 2,
-            "Opening a document did not create both editor views");
-    require(ribbon->categoryPages().size() == 3, "View tabs were not added next to Home");
+    require(document && document->editor() && headersPage && sectionsPage && relocationsPage &&
+                importsPage && exportsPage && dependencyPage &&
+                document->editor()->views().size() == 6,
+            "Opening a document did not create all editor views");
+    require(ribbon->categoryPages().size() == 7, "View tabs were not added next to Home");
     require(ribbon->categoryByIndex(ribbon->currentIndex()) == headersPage,
             "The headers view is not the first selected tab");
     require(headersPage->categoryName() == QStringLiteral("Headers") &&
+                sectionsPage->categoryName() == QStringLiteral("Sections") &&
+                relocationsPage->categoryName() == QStringLiteral("Relocations") &&
+                importsPage->categoryName() == QStringLiteral("Imports") &&
+                exportsPage->categoryName() == QStringLiteral("Exports") &&
                 dependencyPage->categoryName() == QStringLiteral("Dependency"),
             "View tab titles are not translated");
     require(stack->currentWidget() != homePage, "View page is not displayed");
-    require(stack->count() == 3, "View pages were not added to the stack");
+    require(stack->count() == 7, "View pages were not added to the stack");
     require(closeAction->isEnabled(), "Close action is disabled with an open document");
 
-    auto* headersPanel = window.findChild<SARibbonPanel*>(QStringLiteral("headersPanel"));
-    require(headersPanel && headersPanel->panelName() == QStringLiteral("View"),
-            "Headers Ribbon panel is missing or not translated");
+    const QList<SARibbonPanel*> modulePanels =
+        window.findChildren<SARibbonPanel*>(QStringLiteral("activeModulePanel"));
+    auto* modulePanel = modulePanels.isEmpty() ? nullptr : modulePanels.first();
+    auto* moduleAction = ActiveModuleController::instance()->action();
+    require(modulePanels.size() == 6 && modulePanel &&
+                modulePanel->panelName() == QStringLiteral("Module") &&
+                ActiveModuleController::instance() == ActiveModuleController::instance() &&
+                moduleAction->text() == QStringLiteral("Select Module...") &&
+                moduleAction->isCheckable() && !moduleAction->isChecked(),
+            "The shared active-module panel or action is missing");
+
+    const auto findSelector = [&window]() -> ActiveModuleSelector* {
+        if (auto* child = window.findChild<ActiveModuleSelector*>()) {
+            return child;
+        }
+        for (QWidget* widget : QApplication::topLevelWidgets()) {
+            if (auto* selector = qobject_cast<ActiveModuleSelector*>(widget)) {
+                return selector;
+            }
+        }
+        return nullptr;
+    };
+    moduleAction->trigger();
+    QApplication::processEvents();
+    auto* selector = findSelector();
+    require(moduleAction->isChecked() && selector && selector->isVisible(),
+            "The module action did not show the selector");
+    moduleAction->trigger();
+    QApplication::processEvents();
+    require(!moduleAction->isChecked() && selector && !selector->isVisible(),
+            "The module action did not hide the selector");
     auto* dosTable = window.findChild<QTableWidget*>(QStringLiteral("dosHeaderTable"));
     auto* fileTable = window.findChild<QTableWidget*>(QStringLiteral("fileHeaderTable"));
     auto* optionalTable = window.findChild<QTableWidget*>(QStringLiteral("optionalHeaderTable"));
-    require(dosTable && fileTable && optionalTable, "PE header tables are missing");
-    require(dosTable->rowCount() == 19 && fileTable->rowCount() == 7 &&
-                optionalTable->rowCount() == 30,
-            "PE header tables have unexpected row counts");
-    require(dosTable->item(18, 1)->text() == QStringLiteral("e_lfanew") &&
-                dosTable->item(18, 2)->text() == QStringLiteral("0x00000080"),
+    auto* sectionsTable = window.findChild<QTableWidget*>(QStringLiteral("sectionsTable"));
+    auto* relocationBlocksTable =
+        window.findChild<QTableWidget*>(QStringLiteral("relocationBlocksTable"));
+    auto* relocationEntriesTable =
+        window.findChild<QTableWidget*>(QStringLiteral("relocationEntriesTable"));
+    auto* importModulesTable =
+        window.findChild<QTableWidget*>(QStringLiteral("importModulesTable"));
+    auto* importFunctionsTable =
+        window.findChild<QTableWidget*>(QStringLiteral("importFunctionsTable"));
+    auto* exportsTable = window.findChild<QTableWidget*>(QStringLiteral("exportsTable"));
+    auto* importsSearch = window.findChild<QLineEdit*>(QStringLiteral("importsSearch"));
+    auto* exportsSearch = window.findChild<QLineEdit*>(QStringLiteral("exportsSearch"));
+    require(dosTable && fileTable && optionalTable && sectionsTable && relocationBlocksTable &&
+                relocationEntriesTable && importModulesTable && importFunctionsTable &&
+                exportsTable && importsSearch && exportsSearch,
+            "PE header, section, relocation, import or export tables are missing");
+    require(sectionsTable->rowCount() == 1 &&
+                sectionsTable->item(0, 0)->text() == QStringLiteral(".idata") &&
+                sectionsTable->item(0, 1)->text() == QStringLiteral("0x00001000") &&
+                sectionsTable->item(0, 3)->text() == QStringLiteral("0x00000200"),
+            "The sections table did not load the root module's sections");
+    require(relocationBlocksTable->rowCount() == 0 && relocationEntriesTable->rowCount() == 0 &&
+                importModulesTable->rowCount() == 0 && importFunctionsTable->rowCount() == 0 &&
+                exportsTable->rowCount() == 0,
+            "The relocation, import or export view did not start empty");
+    require(
+        dosTable->rowCount() == 19 && fileTable->rowCount() == 7 && optionalTable->rowCount() == 30,
+        "PE header tables have unexpected row counts");
+    require(dosTable->item(18, 0)->text() == QStringLiteral("e_lfanew") &&
+                dosTable->item(18, 1)->text() == QStringLiteral("0x00000080"),
             "DOS header values were not loaded");
-    require(fileTable->item(0, 1)->text() == QStringLiteral("Machine") &&
-                fileTable->item(0, 2)->text() == QStringLiteral("0x014C"),
+    require(fileTable->item(0, 0)->text() == QStringLiteral("Machine") &&
+                fileTable->item(0, 1)->text() == QStringLiteral("0x014C"),
             "File header values were not loaded");
-    require(optionalTable->item(0, 1)->text() == QStringLiteral("Magic") &&
-                optionalTable->item(0, 2)->text() == QStringLiteral("0x010B"),
+    require(optionalTable->item(0, 0)->text() == QStringLiteral("Magic") &&
+                optionalTable->item(0, 1)->text() == QStringLiteral("0x010B"),
             "Optional header values were not loaded");
 
     // Home switches the central page; the view tab restores it.
@@ -414,24 +631,49 @@ void testEditorViews() {
     require(languages.setLanguage(QStringLiteral("zh_CN")), "Could not switch to Chinese");
     QApplication::processEvents();
     require(headersPage->categoryName() == QStringLiteral("头信息") &&
+                sectionsPage->categoryName() == QStringLiteral("段") &&
+                relocationsPage->categoryName() == QStringLiteral("重定位") &&
+                importsPage->categoryName() == QStringLiteral("导入") &&
+                exportsPage->categoryName() == QStringLiteral("导出") &&
                 dependencyPage->categoryName() == QStringLiteral("依赖"),
             "View tabs were not retranslated");
     auto* dosSection = window.findChild<QWidget*>(QStringLiteral("dosHeaderSection"));
-    auto* dosTitle = dosSection ? dosSection->findChild<QLabel*>(QStringLiteral("headerTableTitle"))
-                                : nullptr;
-    require(dosTitle && dosTitle->text() == QStringLiteral("DOS 头") &&
-                dosTable->horizontalHeaderItem(1)->text() == QStringLiteral("字段") &&
-                headersPanel->panelName() == QStringLiteral("视图"),
-            "PE header tables or Ribbon panel were not retranslated");
+    auto* dosTitle =
+        dosSection ? dosSection->findChild<QLabel*>(QStringLiteral("headerTableTitle")) : nullptr;
+    require(
+        dosTitle && dosTitle->text() == QStringLiteral("DOS 头") &&
+            dosTable->horizontalHeaderItem(0)->text() == QStringLiteral("字段") &&
+            sectionsTable->horizontalHeaderItem(0)->text() == QStringLiteral("名称") &&
+            relocationBlocksTable->horizontalHeaderItem(0)->text() == QStringLiteral("页 RVA") &&
+            importModulesTable->horizontalHeaderItem(0)->text() == QStringLiteral("模块") &&
+            exportsTable->horizontalHeaderItem(0)->text() == QStringLiteral("名称") &&
+            importsSearch->placeholderText() == QStringLiteral("搜索导入...") &&
+            exportsSearch->placeholderText() == QStringLiteral("搜索导出...") &&
+            modulePanel->panelName() == QStringLiteral("模块") &&
+            ActiveModuleController::instance()->action()->text() == QStringLiteral("选择模块..."),
+        "PE header, section tables or Ribbon panel were not retranslated");
     require(languages.setLanguage(QStringLiteral("en")), "Could not switch to English");
     QApplication::processEvents();
     require(headersPage->categoryName() == QStringLiteral("Headers") &&
+                sectionsPage->categoryName() == QStringLiteral("Sections") &&
+                relocationsPage->categoryName() == QStringLiteral("Relocations") &&
+                importsPage->categoryName() == QStringLiteral("Imports") &&
+                exportsPage->categoryName() == QStringLiteral("Exports") &&
                 dependencyPage->categoryName() == QStringLiteral("Dependency"),
             "View tab titles were not restored");
-    require(dosTitle->text() == QStringLiteral("DOS Header") &&
-                dosTable->horizontalHeaderItem(1)->text() == QStringLiteral("Field") &&
-                headersPanel->panelName() == QStringLiteral("View"),
-            "PE header titles were not restored");
+    require(
+        dosTitle->text() == QStringLiteral("DOS Header") &&
+            dosTable->horizontalHeaderItem(0)->text() == QStringLiteral("Field") &&
+            sectionsTable->horizontalHeaderItem(0)->text() == QStringLiteral("Name") &&
+            relocationBlocksTable->horizontalHeaderItem(0)->text() == QStringLiteral("Page RVA") &&
+            importModulesTable->horizontalHeaderItem(0)->text() == QStringLiteral("Module") &&
+            exportsTable->horizontalHeaderItem(0)->text() == QStringLiteral("Name") &&
+            importsSearch->placeholderText() == QStringLiteral("Search imports...") &&
+            exportsSearch->placeholderText() == QStringLiteral("Search exports...") &&
+            modulePanel->panelName() == QStringLiteral("Module") &&
+            ActiveModuleController::instance()->action()->text() ==
+                QStringLiteral("Select Module..."),
+        "PE header and section titles were not restored");
 
     closeAction->trigger();
     QApplication::processEvents();
@@ -457,6 +699,9 @@ int main(int argc, char* argv[]) {
     registerPeEditorViews();
 
     try {
+        testAboutDialog();
+        testActiveModuleSelector();
+        testHeadersFollowActiveModule();
         testLanguageSwitching();
         testDocumentSelector();
         testEditorViews();

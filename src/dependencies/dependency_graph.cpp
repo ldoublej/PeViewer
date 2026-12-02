@@ -6,7 +6,7 @@
 #include <utility>
 
 namespace {
-std::unique_ptr<ModuleLocator> fileLocator(const PeFile& root, FileLocatorOptions options) {
+std::unique_ptr<ModuleLocator> fileLocator(const PeModule& root, FileLocatorOptions options) {
     if (!root.isParsed()) {
         throw std::invalid_argument("Dependency root must already be parsed");
     }
@@ -21,15 +21,15 @@ DependencyError currentError(DependencyError::Code code, const std::exception& e
 }
 }  // namespace
 
-ModuleNode::ModuleNode(QString identity, const PeFile& borrowed)
+ModuleNode::ModuleNode(QString identity, const PeModule& borrowed)
     : m_identity(std::move(identity)), m_file(&borrowed) {}
 
-DependencyGraph::DependencyGraph(const PeFile& root, PeFileStore& files,
+DependencyGraph::DependencyGraph(const PeModule& root, PeModuleStore& files,
                                  FileLocatorOptions options)
     : DependencyGraph(root, files, FileModuleLocator::fileIdentity(root.dataSource().url()),
                       fileLocator(root, std::move(options))) {}
 
-DependencyGraph::DependencyGraph(const PeFile& root, PeFileStore& files, QString rootIdentity,
+DependencyGraph::DependencyGraph(const PeModule& root, PeModuleStore& files, QString rootIdentity,
                                  std::unique_ptr<ModuleLocator> locator)
     : m_files(files), m_locator(std::move(locator)) {
     if (!root.isParsed() || rootIdentity.isEmpty() || !m_locator) {
@@ -67,8 +67,8 @@ DependencyGraph::Resolution DependencyGraph::resolve(const QString& name, const 
     const auto identity = found->identity;
     Resolution resolution;
     try {
-        const PeFile* file = m_files.load(identity, std::move(found->source));
-        const bool expected = root().pe_file().isPe32Plus();
+        const PeModule* file = m_files.load(identity, std::move(found->source));
+        const bool expected = root().pe_module().isPe32Plus();
         const bool actual = file->isPe32Plus();
         if (expected != actual) {
             resolution.error = DependencyError{
@@ -110,7 +110,7 @@ void DependencyGraph::build() {
     // caching breaks cycles and naturally merges shared dependencies and aliases.
     for (std::size_t index = 0; index < m_modules.size(); ++index) {
         auto* parent = m_modules[index].get();
-        const auto& imports = parent->pe_file().imports();
+        const auto& imports = parent->pe_module().imports();
         parent->m_dependencies.reserve(imports.size());
         for (const auto& imported : imports) {
             const auto result = resolve(imported.dllName(), parent->identity());

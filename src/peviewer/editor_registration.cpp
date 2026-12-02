@@ -9,8 +9,12 @@
 #include "document.h"
 #include "document_manager.h"
 #include "editors/dependency_tree_editor_view.h"
+#include "editors/exports_editor_view.h"
 #include "editors/headers_editor_view.h"
+#include "editors/imports_editor_view.h"
 #include "editors/pe_editor.h"
+#include "editors/relocations_editor_view.h"
+#include "editors/sections_editor_view.h"
 
 namespace {
 bool isPeEditor(const Editor& editor) {
@@ -25,6 +29,22 @@ void registerPeEditorViews() {
     EditorViewRegistry::instance()->add(
         {QStringLiteral("headers"), 10, isPeEditor, [](Editor& editor) {
              return std::make_unique<HeadersEditorView>(static_cast<PeEditor&>(editor));
+         }});
+    EditorViewRegistry::instance()->add(
+        {QStringLiteral("sections"), 20, isPeEditor, [](Editor& editor) {
+             return std::make_unique<SectionsEditorView>(static_cast<PeEditor&>(editor));
+         }});
+    EditorViewRegistry::instance()->add(
+        {QStringLiteral("relocations"), 30, isPeEditor, [](Editor& editor) {
+             return std::make_unique<RelocationsEditorView>(static_cast<PeEditor&>(editor));
+         }});
+    EditorViewRegistry::instance()->add(
+        {QStringLiteral("imports"), 40, isPeEditor, [](Editor& editor) {
+             return std::make_unique<ImportsEditorView>(static_cast<PeEditor&>(editor));
+         }});
+    EditorViewRegistry::instance()->add(
+        {QStringLiteral("exports"), 50, isPeEditor, [](Editor& editor) {
+             return std::make_unique<ExportsEditorView>(static_cast<PeEditor&>(editor));
          }});
     EditorViewRegistry::instance()->add(
         {QStringLiteral("dependency-tree"), 100, isPeEditor, [](Editor& editor) {

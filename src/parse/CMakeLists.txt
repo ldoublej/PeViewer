@@ -1,8 +1,8 @@
 project(parse LANGUAGES CXX)
 
 add_library(${PROJECT_NAME} STATIC
-    pe_file.cpp
-    pe_file.h
+    pe_module.cpp
+    pe_module.h
     headers.cpp
     headers.h
     sections.cpp
@@ -11,11 +11,14 @@ add_library(${PROJECT_NAME} STATIC
     imports.h
     exports.cpp
     exports.h
+    relocations.cpp
+    relocations.h
     parse_error.h
     parse_error.cpp
     detail/parse_utils.cpp
     detail/parse_utils.h
 )
+set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "core")
 
 target_link_libraries(${PROJECT_NAME}
     PUBLIC

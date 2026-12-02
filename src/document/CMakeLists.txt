@@ -6,6 +6,7 @@ add_library(${PROJECT_NAME} STATIC
     document_manager.cpp
     document_manager.h
 )
+set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "business")
 
 target_link_libraries(${PROJECT_NAME}
     PUBLIC
@@ -13,7 +14,7 @@ target_link_libraries(${PROJECT_NAME}
         parse
         datasource
         dependencies
-        editor
+        editorsupport
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})

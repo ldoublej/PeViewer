@@ -2,7 +2,7 @@
 #include <document_manager.h>
 #include <editor.h>
 #include <pe_data_source.h>
-#include <pe_file.h>
+#include <pe_module.h>
 
 #include <QDir>
 #include <QFileInfo>
@@ -56,14 +56,56 @@ void opensSession() {
     Document document(path, FileLocatorOptions{});
     require(document.path() == QFileInfo(path).absoluteFilePath(),
             "Document did not record the absolute path");
-    require(document.peFile().isParsed(), "Document did not parse the root file");
-    require(&document.graph().root().pe_file() == &document.peFile(),
+    require(document.peModule().isParsed(), "Document did not parse the root file");
+    require(&document.graph().root().pe_module() == &document.peModule(),
             "Graph does not borrow the document root");
     require(document.graph().moduleCount() == 2, "Dependency graph was not built");
     require(document.files().size() == 1 && document.graph().files().size() == 1,
             "Document does not expose its dependency store");
     require(document.editor() == nullptr,
             "Document without an editor factory created an editor");
+}
+
+void activeModuleSelection() {
+    QTemporaryDir temporary;
+    require(temporary.isValid(), "Temporary directory failed");
+    const QDir dir(temporary.path());
+    const QString path =
+        writeFixture(dir, QStringLiteral("active.exe"), {QStringLiteral("a.dll")});
+    writeFixture(dir, QStringLiteral("a.dll"));
+
+    Document document(path, FileLocatorOptions{});
+    const ModuleNode* root = &document.graph().root();
+    require(document.activeModule() == root, "The default active module is not the root");
+
+    const ModuleNode* dependency = nullptr;
+    for (const DependencyEdge& edge : root->dependencies()) {
+        if (edge.module) {
+            dependency = edge.module;
+            break;
+        }
+    }
+    require(dependency != nullptr, "The dependency was not resolved");
+
+    QObject context;
+    int changes = 0;
+    const ModuleNode* lastModule = nullptr;
+    QObject::connect(&document, &Document::activeModuleChanged, &context,
+                     [&](const ModuleNode* module) {
+                         ++changes;
+                         lastModule = module;
+                     });
+
+    document.setActiveModule(dependency);
+    require(document.activeModule() == dependency && changes == 1 && lastModule == dependency,
+            "Setting the active module did not notify observers");
+
+    document.setActiveModule(dependency);
+    require(changes == 1, "Repeated selection emitted activeModuleChanged");
+
+    document.setActiveModule(nullptr);
+    require(document.activeModule() == root && changes == 2 && lastModule == root,
+            "nullptr did not restore the root module");
 }
 
 void managerTracksList() {
@@ -156,7 +198,7 @@ void managerSignalsAndOpenModes() {
                          require(manager->find(document->path()) == nullptr &&
                                      manager->current() != document,
                                  "Closed signal preceded removal");
-                         require(document->peFile().isParsed(),
+                         require(document->peModule().isParsed(),
                                  "Closed document is not readable during signal delivery");
                          events.push_back(QStringLiteral("closed:") +
                                           QFileInfo(document->path()).fileName());
@@ -273,6 +315,7 @@ void editorLifecycle() {
 
 void tests() {
     opensSession();
+    activeModuleSelection();
     managerTracksList();
     managerSignalsAndOpenModes();
     editorLifecycle();

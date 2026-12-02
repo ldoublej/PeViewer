@@ -45,7 +45,7 @@ public:
     const Section* findByName(const QString& name) const;
     // Includes the virtual zero-filled tail. A match need not have file bytes.
     const Section* findByRva(quint32 rva) const;
-    // Maps section raw data only; PeFile additionally handles PE headers.
+    // Maps section raw data only; PeModule additionally handles PE headers.
     std::optional<quint64> rvaToFileOffset(quint32 rva) const;
 
 private:
