@@ -42,7 +42,6 @@
       "name": "5.15.2_msvc2019_64",
       "inherits": "Qt",
       "environment": {
-        "QTDIR": "F:/Program/Qt5/5.15.2/msvc2019_64"
       },
       "architecture": {
         "strategy": "external",
