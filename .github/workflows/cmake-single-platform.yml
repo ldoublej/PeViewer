@@ -19,7 +19,15 @@ jobs:
     # See: https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
     runs-on: windows-latest
 
+
     steps:
+    - name: Install Qt 5.15.2 (MSVC)
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: '5.15.2'
+        arch: 'win64_msvc2019_64'
+        cache: true
+        
     - uses: actions/checkout@v4
 
     - name: Eexecute CMake Workflow
