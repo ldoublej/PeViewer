@@ -4,6 +4,10 @@ on:
   push:
     tags: [ "v*" ]
 
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
 env:
   WORKFLOW_PRESET: release
 
@@ -19,6 +23,16 @@ jobs:
       with:
         submodules: recursive
         fetch-depth: 0
+
+    - name: Verify tag is on main
+      shell: bash
+      run: |
+        git fetch --no-tags origin main
+        if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+          echo "::error::Tag ${GITHUB_REF_NAME} does not point to a commit on main. Release aborted."
+          exit 1
+        fi
+        echo "Tag ${GITHUB_REF_NAME} is on main."
 
     - name: Setup MSVC
       uses: ilammy/msvc-dev-cmd@v1
@@ -55,11 +69,28 @@ jobs:
     - name: Execute CMake Workflow
       run: cmake --workflow --preset ${{ env.WORKFLOW_PRESET }}
 
+    - name: Generate SHA256 checksums
+      shell: pwsh
+      run: |
+        $packageDir = "out/build/release/package"
+        $zips = @(Get-ChildItem "$packageDir/*.zip")
+        if ($zips.Count -eq 0) {
+          throw "No package archives found in $packageDir"
+        }
+        $lines = foreach ($file in $zips) {
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($file.Name)"
+        }
+        $lines | Out-File -FilePath "$packageDir/SHA256SUMS.txt" -Encoding ascii
+        Get-Content "$packageDir/SHA256SUMS.txt"
+
     - name: Upload package artifact
       uses: actions/upload-artifact@v4
       with:
         name: PeViewer-${{ steps.version.outputs.version }}
-        path: out/build/release/package/*.zip
+        path: |
+          out/build/release/package/*.zip
+          out/build/release/package/SHA256SUMS.txt
         if-no-files-found: error
 
     - name: Publish GitHub Release
@@ -67,7 +98,9 @@ jobs:
       with:
         tag_name: ${{ github.ref_name }}
         name: PeViewer ${{ github.ref_name }}
-        files: out/build/release/package/*.zip
+        files: |
+          out/build/release/package/*.zip
+          out/build/release/package/SHA256SUMS.txt
         generate_release_notes: true
-        draft: false
+        draft: true
         prerelease: false
