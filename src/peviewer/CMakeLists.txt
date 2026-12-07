@@ -52,6 +52,12 @@ set(TRANSLATION_SOURCES
     ../components/dependency_tree_view.h
     ../components/dependency_tree_widget.cpp
     ../components/dependency_tree_widget.h
+    ../components/disassembly_table.cpp
+    ../components/disassembly_table.h
+    ../components/disassembly_table_delegate.cpp
+    ../components/disassembly_table_delegate.h
+    ../components/disassembly_table_model.cpp
+    ../components/disassembly_table_model.h
     ../components/exports_widget.cpp
     ../components/exports_widget.h
     ../components/header_table_widget.cpp

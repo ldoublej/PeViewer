@@ -13,6 +13,12 @@ add_library(${PROJECT_NAME} STATIC
     dependency_tree_view.h
     dependency_tree_widget.cpp
     dependency_tree_widget.h
+    disassembly_table.cpp
+    disassembly_table.h
+    disassembly_table_delegate.cpp
+    disassembly_table_delegate.h
+    disassembly_table_model.cpp
+    disassembly_table_model.h
     exports_widget.cpp
     exports_widget.h
     header_table_widget.cpp

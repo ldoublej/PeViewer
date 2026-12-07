@@ -141,3 +141,30 @@ endforeach()
 add_executable(NavigationTreeDemo navigation_tree_demo.cpp navigation_tree_demo.qrc)
 set_target_properties(NavigationTreeDemo PROPERTIES AUTORCC ON WIN32_EXECUTABLE TRUE)
 target_link_libraries(NavigationTreeDemo PRIVATE components Qt::Widgets)
+
+# Interactive preview for the disassembly table; not registered with CTest.
+add_executable(DisassemblyTableDemo disassembly_table_demo.cpp)
+set_target_properties(DisassemblyTableDemo PROPERTIES WIN32_EXECUTABLE TRUE)
+target_link_libraries(DisassemblyTableDemo PRIVATE components Qt::Widgets)
+
+# Keep every executable defined in this directory in the IDE's tests folder.
+set_target_properties(
+    PeDataSourceTests
+    PeParseTests
+    RelocationsTests
+    api_set_tests
+    module_locator_tests
+    dependency_graph_tests
+    pe_module_store_tests
+    EditorTests
+    DocumentTests
+    DependencyTreeModelTests
+    DependencyTreeViewTests
+    PeHeadersWidgetTests
+    ImportsWidgetTests
+    SectionsWidgetTests
+    PeViewerUiTests
+    NavigationTreeDemo
+    DisassemblyTableDemo
+    PROPERTIES FOLDER "tests"
+)
