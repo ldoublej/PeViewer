@@ -26,6 +26,9 @@ Qt 安装需要包含以下组件和内容：
 
 - `3rdpty/SARibbon`：Git 子模块，版本 v2.9.6。
 - QWindowKit：SARibbon 的嵌套子模块，构建为静态库。
+- `3rdpty/Zydis`：Git 子模块，版本 v4.1.1，构建为静态库，用于反汇编视图。
+  Zydis 只启用 decoder / formatter，关闭 encoder、示例、工具和测试。
+- Zycore：Zydis 的嵌套子模块（`3rdpty/Zydis/dependencies/zycore`），版本 v1.5.2。
 
 因此首次克隆必须递归初始化子模块。
 

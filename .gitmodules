@@ -1,3 +1,6 @@
 [submodule "3rdpty/SARibbon"]
 	path = 3rdpty/SARibbon
 	url = https://github.com/czyt1988/SARibbon.git
+[submodule "3rdpty/Zydis"]
+	path = 3rdpty/Zydis
+	url = https://github.com/zyantific/zydis.git

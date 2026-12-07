@@ -62,7 +62,7 @@ Release 构建、测试、安装、打包以及完整的环境配置和常见问
 | `src/dependencies` | 文件依赖图、DLL 定位器、API Set、模块存储 |
 | `src/pestructs` | PE 结构定义 |
 | `tests` | 解析、依赖、文档、编辑器框架和界面测试 |
-| `3rdpty` | 第三方库（SARibbon，及其 QWindowKit 子模块） |
+| `3rdpty` | 第三方库（SARibbon 与 QWindowKit、Zydis 与 Zycore） |
 | `docs` | 构建说明与架构设计文档 |
 
 编辑器与页签的设计细节见
